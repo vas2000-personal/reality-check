@@ -282,3 +282,104 @@ once `web/` replaces them (git mv weights to `api/models/v0/`).
 Run heavy work (`docker build`, `npm ci`, pip installs, training) under
 `nice -n 10`. A scratch eval venv exists at `~/tmp/rc-eval/.venv`
 (torch 2.16 cu132 build, torchvision, pillow, opencv 4) and can be deleted.
+
+---
+
+## 2. Backend (backend agent, 2026-12-23)
+
+Done: section 1.6, with the deviations below. Details and API reference are in
+`api/README.md`. Commits fbe6d39..3a213ce on this branch.
+
+### 2.1 What exists
+
+- `api/` uv package `reality-api` (Python 3.12, `uv.lock`), `src/reality_api/`:
+  `config.py` (env `RC_*`), `model.py` (manifest, loader, NumPy backend),
+  `torch_backend.py` (original PyTorch module, optional), `preprocess.py`
+  (sniffing, limits, EXIF, face crop), `gradcam.py`, `schemas.py`,
+  `errors.py`, `main.py` (`create_app()`, `app`).
+- Weights moved to `api/models/v0/` (`cnn_weights.pth` unchanged,
+  sha256 `1ed2c0...6337f`), plus `cnn_weights.npz` (exported from the .pth)
+  and `model.json` (labels, mean/std, temperature 1.0, both hashes). The loader
+  rejects a hash mismatch; torch loads use `weights_only=True`.
+- Endpoints: `GET /api/health`, `POST /api/predict` (field `files`, max 10,
+  `?heatmap=true`, `?crop=true|false`), legacy `POST /predict` (field `image`,
+  `{percent_ai}`), `GET /api/docs`. Old `api/app.py` removed: the legacy
+  route plus CORS for localhost:3000 covers it (run uvicorn on port 5000 for
+  the old CRA frontend).
+- **Contract for the frontend:** a well-formed `/api/predict` request is
+  always 200, and per-file failures are entries with `ok: false`, `status`,
+  `error: {code, message}`. Only whole-request problems use 4xx
+  (`413 request_too_large`, `422 too_many_files`, `422 invalid_request`).
+  Every error body is `{"error": {"code", "message"}}`. No `str(e)` leaks.
+- CORS: `https://reality.vas-anbu.dev`, `http://localhost:5173`,
+  `http://127.0.0.1:5173`, `http://localhost:3000`, `http://127.0.0.1:3000`;
+  GET/POST, no credentials. Override with `RC_CORS_ORIGINS` (JSON list).
+- `api/Dockerfile`: multi-stage uv build on `python:3.12-slim-bookworm`, user
+  10001, no torch, `HEALTHCHECK` on `/api/health` (Python urllib, since the image has no curl), single uvicorn
+  worker on :8000. `--target test` runs ruff + pytest in the image env.
+
+### 2.2 Deviations from the plan
+
+- **No PyTorch at runtime.** CPU torch alone made the image 1.9 GB (torch
+  lib 860 MB), far over the 1 GB target. `VerifierCNN` is re-implemented in
+  NumPy (`NumpyPredictor`). Tests assert it matches PyTorch: probabilities to
+  1e-5, logits to 1e-4, heatmaps to 1e-3, npz == pth exactly. Image now 597 MB
+  on disk / 150 MB compressed, 63 MiB RAM after a request. Cost: about 10 ms
+  per image instead of 1.4 ms (flex CPU, 2 BLAS threads), 75 ms for a batch
+  of 10, 8 ms per heatmap, 22 ms face detection. `RC_BACKEND=torch` brings
+  back the original module, and with it `RC_DEVICE=cuda`. GPU passthrough
+  was not set up: it is not worth it for this model.
+- **Heatmap is not plain Grad-CAM.** Grad-CAM (channel-averaged gradients)
+  was all zero for 9/10 AI fixtures with this model. It now uses gradient x activation
+  (HiResCAM-style) on `logit[c] - logit[other]`. With a max-pool + linear head
+  this gives each conv4 position's exact share of the margin. The gradient is
+  computed analytically (fc1 row routed through max-pool), and the torch
+  backend computes the same map with autograd as a cross-check. The map is
+  16x16, so it is coarse.
+- **Face crop margin 0.6, square, shrunk/shifted to fit, never padded.** On
+  the fixtures, every StyleGAN face box already fills about 70% of the frame,
+  so the crop is the whole image (the framing the model expects). The real
+  portraits do get cropped. Result: with crop 19/20, without crop 19/20, only
+  tpdne_3 missed in both. The tighter, unclamped 30% crop in section 1.3
+  scored 18/20. Margins 0.3-1.0 all gave 19/20 on these 20 images, so this
+  says nothing about other images.
+- Rate limiting is not in the app. Do it in Caddy if needed. The app caps
+  concurrent inference at 2 (`RC_MAX_CONCURRENT_INFERENCE`).
+
+### 2.3 Checks run (flex-core)
+
+- `uv run ruff check .`, `ruff format --check`, `mypy` (strict, src + tests):
+  clean.
+- `uv run pytest`: 54 passed, 2 skipped (parametrized hash cases
+  that does not apply). They cover: health; fixture regression snapshot in both crop modes
+  (misses == {tpdne_3}, real p_ai <= 0.05); legacy contract; no-face warning;
+  face box geometry; heatmap is a 256x256 PNG; PNG/WebP/JPEG; EXIF rotation;
+  415 for text/GIF/SVG/empty and for a name that lies; truncated JPEG 422;
+  decompression-bomb headers (30000^2, 7000^2, 9000x16) 413; per-file 413;
+  body 413 by Content-Length and by chunked streaming; mixed batch; too many
+  files; missing field; structured 404; CORS allow/deny; torch/NumPy parity;
+  sha mismatch; npz export round trip.
+- `docker build --target test`: ruff clean, pytest passed, with the torch-only
+  tests skipped.
+- Runtime container run with `--read-only --tmpfs /tmp --cap-drop ALL
+  --security-opt no-new-privileges:true --memory 1g --cpus 2`, bound to
+  127.0.0.1 only. Checked: runs as uid 10001, health is `healthy`, a
+  predict batch (AI + real + README.md) gave correct labels and heatmaps,
+  and the README came back as a 415 entry. CORS header present for the deployed
+  origin and absent for `https://evil.example`. Test container removed after.
+  Local images `reality-check-api:dev` / `:test` are still present.
+
+### 2.4 Notes for the next agents
+
+- Frontend: send `files` (repeatable), read `results[i].ok`. `heatmap_png_b64`
+  is about 110-125 KB of base64 per image, so request it only when the
+  toggle is on, or per image.
+  `face.crop_box` is in original-image pixels (after EXIF rotation).
+  `explanation` + top-level `disclaimer` are display-ready strings.
+- Deploy: build `docker build -t reality-check-api:<sha> api`. For compose, the
+  container already sets `RC_MODEL_DIR`, `RC_BACKEND=numpy` and BLAS threads (2).
+  It works under `read_only: true` + tmpfs `/tmp` + `cap_drop: [ALL]`.
+  Caddy `request_body max_size` should be >= 101 MB to match the app's own cap
+  (10 x 10 MB + 1 MB); the app enforces its limit anyway.
+- `scripts/eval_fixtures.py` still needs torchvision, which is not in the api
+  env. Use the scratch venv, or run the pytest snapshot instead.
