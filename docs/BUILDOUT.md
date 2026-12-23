@@ -351,7 +351,7 @@ Done: section 1.6, with the deviations below. Details and API reference are in
 - `uv run ruff check .`, `ruff format --check`, `mypy` (strict, src + tests):
   clean.
 - `uv run pytest`: 54 passed, 2 skipped (parametrized hash cases
-  that does not apply). They cover: health; fixture regression snapshot in both crop modes
+  that do not apply). They cover: health; fixture regression snapshot in both crop modes
   (misses == {tpdne_3}, real p_ai <= 0.05); legacy contract; no-face warning;
   face box geometry; heatmap is a 256x256 PNG; PNG/WebP/JPEG; EXIF rotation;
   415 for text/GIF/SVG/empty and for a name that lies; truncated JPEG 422;
