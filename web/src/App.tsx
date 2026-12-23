@@ -4,10 +4,11 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { ResultCard } from './components/ResultCard';
 import { ServerStatus } from './components/ServerStatus';
 import { Wordmark } from './components/Wordmark';
-import { isAbort, predict, type Prediction, type PredictResponse } from './lib/api';
+import { isAbort, type Prediction, type PredictResponse } from './lib/api';
 import { addToHistory, clearHistory, loadHistory, type HistoryEntry } from './lib/history';
 import { HEATMAP_OFF, newId, type CheckItem } from './lib/items';
 import { makeThumbnail } from './lib/thumb';
+import { checkPhotos } from './lib/upload';
 import { LIMITS, screenFiles, type Rejection } from './lib/validate';
 
 export const FALLBACK_DISCLAIMER =
@@ -50,7 +51,7 @@ export default function App() {
       setError(null);
       setAnnouncement(`Checking ${batch.length} photo${batch.length === 1 ? '' : 's'}.`);
 
-      predict(
+      checkPhotos(
         batch.map((b) => b.file),
         {
           crop: batch[0]?.crop,
@@ -153,9 +154,10 @@ export default function App() {
         return;
       }
       patch(one, (x) => ({ ...x, heatmap: { ...x.heatmap, loading: true, error: null } }));
-      predict([it.file], { heatmap: true, crop: it.crop })
+      checkPhotos([it.file], { heatmap: true, crop: it.crop })
         .then((res) => {
           const r = res.results[0];
+          if (r && !r.ok) throw new Error(r.error.message);
           if (!r?.ok || !r.heatmap_png_b64) throw new Error('The checker did not return a heatmap.');
           const src = `data:image/png;base64,${r.heatmap_png_b64}`;
           patch(one, (x) => ({ ...x, heatmap: { show: true, loading: false, src, error: null } }));
@@ -298,7 +300,7 @@ export default function App() {
         <p>{disclaimer}</p>
         <p className="muted">
           Photos are sent to this site’s server only to be scored and are not stored there. Up to{' '}
-          {LIMITS.maxFiles} photos per check.
+          {LIMITS.maxFiles} photos per check. Large photos are shrunk in your browser before they are sent.
         </p>
       </footer>
     </div>

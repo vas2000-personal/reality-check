@@ -100,7 +100,7 @@ export function predictUrl(base: string, opts: Pick<PredictOptions, 'heatmap' | 
 }
 
 const FALLBACK_MESSAGES: Record<number, string> = {
-  413: 'Those files are too large to send together. Try fewer or smaller photos.',
+  413: 'This upload is too large for the server. Try fewer or smaller photos (under 4 MB each).',
   422: 'The server could not read that upload. Try again with JPEG, PNG or WebP photos.',
   429: 'Too many checks at once. Wait a moment and try again.',
   502: 'The checker is not running right now. Try again in a minute.',
