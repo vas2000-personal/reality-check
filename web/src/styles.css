@@ -632,9 +632,9 @@ main {
   border-radius: 999px;
   background: linear-gradient(
     90deg,
-    var(--real) 0 30%,
+    color-mix(in srgb, var(--real) 45%, transparent) 0 30%,
     transparent 30% 70%,
-    var(--ai) 70% 100%
+    color-mix(in srgb, var(--ai) 45%, transparent) 70% 100%
   );
 }
 
@@ -649,12 +649,12 @@ main {
 
 .meter-needle {
   position: absolute;
-  top: -0.55rem;
-  width: 0.4rem;
-  height: 1.7rem;
+  top: -0.7rem;
+  width: 0.5rem;
+  height: 2rem;
   border-radius: 2px;
   transform: translateX(-50%);
-  outline: 2px solid var(--surface);
+  outline: 3px solid var(--surface);
   animation: settle 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
 }
 

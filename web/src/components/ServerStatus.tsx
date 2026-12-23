@@ -27,7 +27,10 @@ export function ServerStatus() {
   }, []);
 
   let text = 'Connecting to the checker';
-  if (state.kind === 'up') text = `Model ${state.health.model.version} ready`;
+  if (state.kind === 'up') {
+    const v = state.health.model.version;
+    text = `Model ${/^\d/.test(v) ? `v${v}` : v} ready`;
+  }
   if (state.kind === 'down') text = 'Checker offline';
 
   return (
