@@ -383,3 +383,69 @@ Done: section 1.6, with the deviations below. Details and API reference are in
   (10 x 10 MB + 1 MB); the app enforces its limit anyway.
 - `scripts/eval_fixtures.py` still needs torchvision, which is not in the api
   env. Use the scratch venv, or run the pytest snapshot instead.
+
+---
+
+## 3. Frontend (frontend agent, 2026-12-23)
+
+Done: section 1.7, plus the CRA removal from 1.9 step 3. Commits 9bc4c93..(this
+docs commit). Details in `web/README.md`.
+
+### 3.1 What exists
+
+- Removed: `src/`, `public/`, root `package.json`/`package-lock.json`
+  (react-scripts, tfjs, mobilenet, netlify-cli, @netlify/functions,
+  web-vitals), `netlify.toml`, `.idea/`. Root `.gitignore` replaced.
+- `web/`: Vite 8, React 19, TypeScript 7 (strict, `noUncheckedIndexedAccess`),
+  npm with Node LTS from mise. Runtime deps are only react, react-dom and the
+  bundled Bricolage Grotesque font. The page makes no third-party requests, so
+  a strict `default-src 'self'` CSP works; it needs `img-src 'self' data: blob:`.
+- API base: `VITE_API_BASE` at build time, default `/api`. `vite` and
+  `vite preview` bind 127.0.0.1 and proxy `/api` to `RC_API_PROXY`
+  (default `http://127.0.0.1:8000`).
+- Features: drop zone, keyboard-operable file picker and paste; client checks
+  (JPEG/PNG/WebP, 10 MB, 10 files, with a reason for each rejected file);
+  upload progress (XHR); "Clear results" cancels requests in flight. Each photo
+  gets a card with the scored region drawn as crop marks, a headline, the score
+  (shown as `<1%`/`>99%` when saturated), a `role="meter"` scale with the
+  0.3/0.7 verdict zones, the server explanation and warnings. Heatmaps are
+  fetched per photo on demand (`?heatmap=true`, same crop setting) and have a
+  strength slider. Failed photos can be retried. A "Find the face first" switch
+  sends `crop=true|false`. Health status retries with backoff. History keeps
+  the last 50 results in localStorage (96 px face thumbnails, validated on
+  load, degrades on quota errors, clear with confirm). The server disclaimer is
+  in the footer and a short one sits at the top. aria-live summaries replace
+  `alert()`. Dark by default, light via `prefers-color-scheme`;
+  `prefers-reduced-motion` turns off the needle, scan and wordmark motion.
+- Design: the "|" of the wordmark is reused as the meter needle (mint = real,
+  magenta = AI, hatched middle = can't tell); history is a contact sheet.
+
+### 3.2 Checks run (flex-core)
+
+- `npx tsc --noEmit`: clean. `npm run build`: 239 KB JS (75 KB gzip), 11 KB CSS.
+- `npx vitest run`: 40 passed. Covers the API client (abort, network and
+  structured errors), validation, history (corrupt data, quota), formatting,
+  Meter, ResultCard, and App flows: batch with a failed file, history and
+  clear, rejection before upload, crop=false, on-demand heatmap that is cached,
+  retry.
+- Playwright 1.66 with chromium headless shell (downloaded into
+  `~/.cache/ms-playwright`): `--project mocked` 2 passed. With `E2E_LIVE=1`
+  against `uv run uvicorn reality_api.main:app --port 8000` on flex, the live
+  test passed: bill_clinton labeled real, tpdne_1 labeled AI, a 256 px heatmap
+  loaded and the slider changed its opacity. Backend and preview servers were
+  stopped afterward.
+- `npm audit`: 0 vulnerabilities.
+- Screenshots (desktop dark at 1360 px, mobile light at 390 px) against the
+  live backend were reviewed by eye; they are not committed.
+
+### 3.3 Notes for the next agents
+
+- Deploy: `cd web && npm ci && npm run build`, then copy `web/dist/` to the
+  site dir. The SPA fallback (`try_files {path} /index.html`) is harmless but
+  not needed (single page). Hashed files under `/assets/` can be cached as
+  immutable; `index.html` should not be.
+- To smoke-test the deployed site, run the live project with `baseURL` pointed
+  at it, or run `vite preview` with `RC_API_PROXY=https://reality.vas-anbu.dev`.
+- `npm run test:e2e:live` uses POSIX env syntax (fine on flex).
+- Root `README.md` is still the old Windows/CRA text; it needs the rewrite
+  from 1.9 step 3.
