@@ -57,7 +57,10 @@ endpoint always uses real HTTP statuses.
    `max_files x max_upload + 1 MB` (by `Content-Length` and while streaming).
 2. Type from magic bytes only (JPEG, PNG, WebP). Header dimensions checked
    before decoding (`RC_MAX_SIDE`, `RC_MAX_PIXELS`), then decode, EXIF
-   transpose, RGB.
+   transpose, RGB. Large images are decoded to a working copy of at most
+   2048 px (JPEG via libjpeg scaling) and each kept crop is capped at 512 px,
+   so a batch of 40 MP images stays far below the 1 GB container limit. Face
+   boxes are reported in original-image coordinates.
 3. Face crop (OpenCV Haar cascade, largest face): square box with
    `RC_FACE_MARGIN` (0.6) of the face size on each side, shrunk/shifted to
    stay inside the image. FFHQ-style images come out uncropped, which matches

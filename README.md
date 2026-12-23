@@ -21,13 +21,14 @@ LAN and the tailnet only).
    **Can't tell**), an AI score and a meter. **Show heatmap** shows which areas
    drove the score.
 
-Photos are scored in memory and not stored on the server. The "Recent checks"
+Photos are scored in memory and not stored on the server (uploads over 1 MB
+pass through a RAM-backed temp directory and are deleted after the request). The "Recent checks"
 list lives only in your browser (localStorage) and can be cleared from the page.
 
 From the command line:
 
 ```sh
-curl -F files=@face.jpg -F crop=true https://reality.vas-anbu.dev/api/predict
+curl -F files=@face.jpg "https://reality.vas-anbu.dev/api/predict?crop=true"   # crop is a query parameter
 curl https://reality.vas-anbu.dev/api/health
 ```
 
