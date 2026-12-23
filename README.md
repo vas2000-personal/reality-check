@@ -32,7 +32,9 @@ curl https://reality.vas-anbu.dev/api/health
 ```
 
 The full API (batch uploads, heatmaps, error codes) is in
-[api/README.md](api/README.md); interactive docs are served at `/api/docs`.
+[api/README.md](api/README.md). When running locally, interactive docs are at
+`http://127.0.0.1:8000/api/docs` (on the deployed site the page CSP blocks the
+Swagger UI CDN assets).
 
 ## Layout
 
