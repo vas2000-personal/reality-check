@@ -1,0 +1,22 @@
+# Files left out of Vercel deployments (see docs/VERCEL.md).
+# The function installs from api/requirements.txt; pyproject.toml and uv.lock
+# would pull in the dev and torch groups.
+.git
+**/.venv
+**/node_modules
+**/__pycache__
+web/dist
+web/tests
+web/e2e
+web/test-results
+web/playwright-report
+api/tests
+api/pyproject.toml
+api/uv.lock
+api/Dockerfile
+api/.dockerignore
+api/models/**/*.pth
+api/src/reality_api/torch_backend.py
+deploy
+docs
+scripts
