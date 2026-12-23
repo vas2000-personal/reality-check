@@ -1,6 +1,7 @@
 # Block added to /etc/caddy/Caddyfile on flex-core (uses the existing (cf) snippet for DNS-01 certs).
 # Validate with the env file loaded, then reload:
-#   sudo env $(sudo cat /etc/caddy/cf.env) caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+#   sudo sh -c 'set -a; . /etc/caddy/cf.env; exec caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile'
+#   (sourcing keeps the token out of the process list, unlike env $(cat ...))
 #   sudo systemctl reload caddy
 reality.vas-anbu.dev {
 	import cf

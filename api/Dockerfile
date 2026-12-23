@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# reAlity|check API. CPU-only torch (the model is ~33k params; ~1.4 ms/image on CPU).
+# reAlity|check API. Runs the NumPy port of the model; PyTorch is not installed (see README).
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
 
 FROM ${PYTHON_IMAGE} AS build
