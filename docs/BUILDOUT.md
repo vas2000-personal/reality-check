@@ -449,3 +449,88 @@ docs commit). Details in `web/README.md`.
 - `npm run test:e2e:live` uses POSIX env syntax (fine on flex).
 - Root `README.md` is still the old Windows/CRA text; it needs the rewrite
   from 1.9 step 3.
+
+---
+
+## 4. Deployment (deploy agent, 2026-12-23)
+
+Live at https://reality.vas-anbu.dev (LAN + tailnet only). Commits on this
+branch: 2b0373d (deploy/), c253567 + 1206c44 (README). Nothing pushed.
+
+### 4.1 What runs where (flex-core)
+
+- **API**: compose project `~/services/reality-check` (`compose.yaml` + `.env`
+  with `RC_IMAGE_TAG`; repo copy in `deploy/compose.yaml`). Container
+  `reality-check-api`, image `reality-check-api:<short sha>` (now `1206c44`),
+  `127.0.0.1:8087:8000` only, `restart: unless-stopped`, `mem_limit`/`memswap_limit`
+  1g, `cpus: 2`, `pids_limit: 128`, read-only root + tmpfs `/tmp` (64m),
+  `cap_drop: [ALL]`, `no-new-privileges`, healthcheck on `/api/health`,
+  `oom_score_adj: 600`, label `flex.tier=T4`.
+- **Priority**: `/etc/flex-priority.conf` gained `ctr reality-check-api 600 50`
+  (T4, with a comment line above it; backup at
+  `~/.config/backup-2026-12-23/flex-priority.conf.pre-reality`).
+  Gotcha: an inline `# comment` after the weight breaks the parser
+  (`read kind name adj w` puts the comment into `w`), so comments must be on
+  their own line. After a container recreate, cpu.weight returns to 100 until
+  the next enforce pass (at most about 2 min); oom_score_adj comes from compose
+  right away.
+- **Frontend**: `web/dist` copied to `/srv/reality-check/site` (root-owned,
+  world-readable; `/home/vas` is 750, so caddy could not read it there).
+- **Caddy**: block `reality.vas-anbu.dev` appended to `/etc/caddy/Caddyfile`
+  (copy in `deploy/Caddyfile.snippet`): `import cf`, zstd/gzip,
+  `request_body max_size 110MB`, `/api/*` to 127.0.0.1:8087, static files with
+  SPA fallback, `/assets/*` immutable cache, `index.html` no-cache, same
+  security headers as dev plus CSP (`default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; ...; frame-ancestors 'none'`)
+  and `X-Frame-Options DENY`. Backup:
+  `~/.config/backup-2026-12-23/caddy/Caddyfile.pre-reality`. Validated with
+  the cf.env loaded, then `systemctl reload caddy`.
+  Side effect: the FastAPI `/api/docs` page cannot load its Swagger CDN assets
+  under this CSP on the deployed site; README says to use it locally.
+- **DNS**: Cloudflare A `reality.vas-anbu.dev -> 100.117.137.88`, not proxied,
+  TTL 300, created via API (token read from `~/services/caddy/cf_token` inside
+  the command). Let's Encrypt (YE2) cert issued via DNS-01 within seconds,
+  valid to 2027-03-23.
+- **Gatus**: endpoint "reAlity|check" (group flex, every 5m, ntfy after 3
+  failures; status 200, `[BODY].status == ok`, cert > 7 days). Backup:
+  `~/.config/backup-2026-12-23/gatus-config/config.yaml.pre-reality`.
+- `~/services/README.md`: added a `reality-check/` line.
+- **Laptop** (vas-ideapad3): `C:\Users\vasan\Remote\dev-hosts-switch.ps1` now
+  manages `$names = dev.vas-anbu.dev, reality.vas-anbu.dev` with the same tag
+  `# flex-dev-switch` and logic (backup `dev-hosts-switch.ps1.bak-2026-12-23`).
+- **Redeploy**: `deploy/deploy.sh` from a checkout on flex (needs mise shims
+  on PATH for npm, and sudo): builds the image tagged with HEAD, builds web,
+  rsyncs to `/srv`, writes `.env`, `docker compose up -d`, waits for health.
+
+### 4.2 Checks run
+
+- `caddy validate` (with cf.env) printed "Valid configuration"; caddy active
+  after reload; `https://dev.vas-anbu.dev/` still 200 (from flex and laptop).
+- Container healthy; `docker inspect`: OomScoreAdj 600, 1 GiB, 2 CPUs,
+  read-only root; port listens on 127.0.0.1:8087 only. After flex-priority
+  restart: oom_score_adj 600, cpu.weight 50 (also 50 again after the
+  redeploy's enforce pass).
+- ufw: 80/443 allowed only from 192.168.0.0/24 and on tailscale0.
+- Gatus logged `endpoint=reAlity|check ... success=true`.
+- Laptop: ran the scheduled task "flex dev.vas-anbu.dev switch" (result 0);
+  hosts has both names on 192.168.0.250 with the tag, and both resolve to it
+  (Tailscale is off on the laptop at home).
+- Laptop curl over https: `/` 200 (cert verified), `/api/health` ok, POST
+  `/api/predict` with bill_clinton.jpg + tpdne_1.jpg -> real (p_ai 4e-06) and
+  ai (0.999998), repeated after the redeploy with the same labels.
+  Response headers include CSP, HSTS, `Cache-Control: no-cache` on `/`.
+- Headless Chromium (Playwright on flex) against the live site at 390 px and
+  1280 px: uploaded the two fixtures, both result cards rendered with correct
+  verdicts, no horizontal overflow, no console errors (so no CSP violations).
+  Screenshots reviewed. Minor cosmetic: at the meter ends the needle overlaps
+  the "real"/"AI" captions.
+- `deploy/deploy.sh` run end to end: deployed `reality-check-api:1206c44`,
+  healthy.
+
+### 4.3 Leftovers / notes
+
+- Old image tag `318dbd2` removed. `reality-check-api:dev` and `:test` from
+  the backend agent are still on flex (about 1.8 GB together); delete when
+  no longer needed.
+- No backups needed (no server-side state).
+- The deployed commit lives only on this local branch; if the worktree is
+  removed, rebuild from the repo once the branch is merged.
