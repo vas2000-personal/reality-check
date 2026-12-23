@@ -534,3 +534,87 @@ branch: 2b0373d (deploy/), c253567 + 1206c44 (README). Nothing pushed.
 - No backups needed (no server-side state).
 - The deployed commit lives only on this local branch; if the worktree is
   removed, rebuild from the repo once the branch is merged.
+
+## 5. Review and final status (review agent, 2026-12-23)
+
+Independent review of `main..claude/tuneup-2026-12-feat-buildout` and of the
+live deployment. Nothing was pushed.
+
+### 5.1 Problems found and fixed
+
+| Commit | Problem | Fix and test |
+| --- | --- | --- |
+| `0c17eb5` | **Memory DoS.** One request of ten 8000x5000 JPEGs (0.8 MB each, inside every limit) OOM-killed the 1 GB container. Each was decoded at full size (about 120 MB RGB) and all ten were held until inference. | Decode at a working size of at most 2048 px (JPEG via libjpeg draft scaling), keep at most 512 px per image, scale face boxes back to original coordinates. `api/tests/test_large_images.py` (6 tests: working size, rotated originals, kept-image cap, boxes in original coordinates, 10 x 40 MP batch). Measured in a container with the production limits: 3 concurrent 10 x 40 MP JPEG batches peak at 238 MiB, PNG batches at 450 MiB, no OOM. |
+| `4e59816` | **Valid batch rejected.** Ten files near the 10 MB limit (97 MB) got 400 "There was an error parsing the body": Starlette spools uploads to `/tmp`, a 64 MB tmpfs, while the body limit is about 101 MB. The compose file also defaulted to a removed image tag, and `deploy.sh` never updated an existing compose file. | tmpfs 128 MB; `RC_IMAGE_TAG` now required; `deploy.sh` installs a changed `compose.yaml` and keeps `compose.yaml.bak`. `api/tests/test_deploy_config.py` checks tmpfs size against `Settings().max_body_bytes` and the tag. |
+| `e4a2526` | The `caddy validate` hint (`env $(sudo cat cf.env)`) puts the Cloudflare token in the process list. Dockerfile comment still said CPU torch. | Hint now sources the file inside `sudo sh -c`; ran it: "Valid configuration". Comment fixed. |
+| `6447446` | UX: at scores near 0 or 1 the meter needle covered the "real"/"AI" captions; "can't tell" was not centered on the middle zone. | Captions in 30/40/30 columns below the needle. New Playwright test (390 and 1280 px) failed before, passes after. |
+| `ca0c32c` | Docs: README curl example sent `crop=true` as a form field (ignored); it is a query parameter. | Fixed; README and api/README describe the working-size decode and the RAM-backed temp spool. |
+
+### 5.2 Reviewed and found OK
+
+- Uploads: type from magic bytes only; header dimension check before decode;
+  per-file and whole-body caps (header and streaming); filenames are only
+  echoed in JSON (React escapes them); nothing is written outside tmpfs, no
+  path is built from user input (no traversal surface).
+- CORS: only `https://reality.vas-anbu.dev` and localhost dev origins, no
+  credentials; `https://evil.example` gets no `Access-Control-Allow-Origin`.
+- Headers on the site: CSP (`default-src 'self'`, no third-party origins),
+  HSTS, nosniff, `frame-ancestors 'none'` + `X-Frame-Options DENY`,
+  Referrer-Policy, Permissions-Policy.
+- Container: uid 10001, read-only root, cap_drop ALL, no-new-privileges,
+  1 GiB, 2 CPUs, 128 pids, OomScoreAdj 600, cpu.weight 50 (flex-priority T4
+  reapplied to the new container).
+- Exposure: API listens on `127.0.0.1:8087` only. Caddy listens on `*:80/443`
+  but ufw default-denies incoming and allows 80/443 only from
+  `192.168.0.0/24` and `tailscale0`. DNS points to the Tailscale IP. The
+  legacy `/predict` route is not proxied by Caddy (405 from the site).
+- Not fixed, accepted for a LAN demo: no rate limiting (CPU is capped at 2
+  cores and T4 priority); `/api/docs` blocked by CSP on the deployed site.
+
+### 5.3 Checks run after the fixes
+
+- api: `ruff check`, `ruff format --check`, `mypy` (strict) clean;
+  `pytest`: 62 passed, 2 skipped. `docker build --target test` passed.
+- web: `tsc --noEmit` clean; vitest 40 passed; Playwright 4 passed (3 mocked
+  including the new meter test, 1 live against the deployed container via the
+  preview proxy).
+- Redeployed with `deploy/deploy.sh`: `reality-check-api:ca0c32c`, healthy,
+  tmpfs 128m, compose updated (old copy in `compose.yaml.bak`).
+- On the live site from flex: 10 x 40 MP JPEG batch 200 in 1.3 s, 97 MB batch
+  200, container not OOM-killed, 0 restarts. From the laptop: `/` 200 with a
+  verified cert, `/api/health` ok.
+
+### 5.4 Final status
+
+**What works:** upload (drop, picker, paste) of up to 10 JPEG/PNG/WebP photos
+of up to 10 MB each, optional face crop, verdict with score and meter,
+on-demand heatmap, local history, health line, disclaimer. FastAPI backend
+with the original weights (NumPy port), deployed on flex-core.
+
+**URL:** https://reality.vas-anbu.dev (LAN and tailnet only).
+
+**Try it:** open the URL and drop a face photo, or
+`curl -F files=@face.jpg "https://reality.vas-anbu.dev/api/predict?crop=true"`.
+Test photos are in `api/tests/fixtures/{real,ai}/`.
+
+**Model accuracy (measured on the live API today):** 19/20 on the bundled
+fixtures with crop and 19/20 without. All 10 real portraits correct (highest
+p_ai 0.00095 with crop, 0.00009 without); 9/10 StyleGAN faces correct,
+`tpdne_3` missed (p_ai 0.158). This set is small and easy (studio portraits vs
+StyleGAN), scores are uncalibrated, and diffusion-model fakes were never
+tested, so treat the model as a demo only.
+
+**Owner decisions:**
+1. Merge `claude/tuneup-2026-12-feat-buildout` into `main` (the deployed
+   commit `ca0c32c` exists only on this local branch).
+2. Keep the v0 model as a demo with the disclaimer, or fund a real test set
+   (diffusion fakes, candid real photos) and a replacement model (section 1.3).
+3. Approve the backend's departures from plan: NumPy inference in the image
+   (10 ms vs 1.4 ms per image, much smaller image) and gradient x activation
+   heatmaps.
+4. Whether `/api/docs` should work on the site (self-host Swagger assets).
+5. Cleanup on flex: images `reality-check-api:dev`, `:test`, `:1206c44`;
+   `~/tmp/rc-eval/.venv` (about 2 GB); `~/tmp/rc-review` (review test images);
+   `~/services/reality-check/compose.yaml.bak`; older Playwright browsers in
+   `~/.cache/ms-playwright`.
+6. Optional: a Caddy rate limit if the site is ever opened beyond the LAN.
