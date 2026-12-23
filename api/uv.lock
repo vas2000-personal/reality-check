@@ -556,6 +556,7 @@ wheels = [
 name = "reality-api"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "torch"]
 dependencies = [
     { name = "fastapi" },
     { name = "numpy" },
@@ -572,8 +573,6 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
-    { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
 ]
 torch = [
     { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
@@ -597,7 +596,6 @@ dev = [
     { name = "mypy", specifier = ">=1.13" },
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.8" },
-    { name = "torch", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cpu" },
 ]
 torch = [{ name = "torch", specifier = ">=2.5", index = "https://download.pytorch.org/whl/cpu" }]
 
