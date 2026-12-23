@@ -17,6 +17,7 @@ Backends:
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 from dataclasses import dataclass
 from pathlib import Path
@@ -212,10 +213,33 @@ def verified_file(model_dir: Path, name: str, expected_sha: str) -> Path:
     return path
 
 
+def verified_bytes(model_dir: Path, name: str, expected_sha: str) -> bytes:
+    """Read a weights file and check its sha256.
+
+    If ``name`` is missing, its numbered parts (``name.part-000``, ``-001``,
+    ...) are joined instead. Some upload paths (the Vercel API driven by an
+    agent) limit the size of one file, so a deployment may ship the weights
+    split; the hash is checked on the joined bytes either way.
+    """
+    path = model_dir / name
+    if path.is_file():
+        data = path.read_bytes()
+    else:
+        parts = sorted(model_dir.glob(f"{name}.part-[0-9][0-9][0-9]"))
+        if not parts:
+            raise ModelLoadError(f"weights file not found: {path}")
+        data = b"".join(p.read_bytes() for p in parts)
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != expected_sha:
+        raise ModelLoadError(f"sha256 mismatch for {name}: {digest} != {expected_sha}")
+    return data
+
+
 def load_numpy(model_dir: Path) -> NumpyPredictor:
     m = read_manifest(model_dir)
-    path = verified_file(model_dir, m.weights_npz, m.npz_sha256)
-    with np.load(path, allow_pickle=False) as data:
+    path = model_dir / m.weights_npz
+    blob = verified_bytes(model_dir, m.weights_npz, m.npz_sha256)
+    with np.load(io.BytesIO(blob), allow_pickle=False) as data:
         params = {k: np.ascontiguousarray(data[k], dtype=np.float32) for k in data.files}
     shapes = {k: v.shape for k, v in params.items()}
     if shapes != EXPECTED_SHAPES:
