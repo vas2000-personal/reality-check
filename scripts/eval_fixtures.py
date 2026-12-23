@@ -1,9 +1,9 @@
-"""Evaluate api/cnn_weights.pth on the face fixtures.
+"""Evaluate api/models/v0/cnn_weights.pth on the face fixtures.
 
 Usage: python scripts/eval_fixtures.py [fixtures_dir] [--crop]
 
-Mirrors the preprocessing in api/app.py exactly (Resize 128x128, ToTensor,
-Normalize with the hard-coded mean/std). Label convention from app.py:
+Mirrors the preprocessing of the original Flask api/app.py (Resize 128x128, ToTensor,
+Normalize with the hard-coded mean/std). Label convention:
 softmax index 0 = "AI-generated", index 1 = "real".
 --crop first crops the largest Haar-cascade face (with 30% margin), which is
 what the planned backend will do. Requires torch, torchvision, pillow
