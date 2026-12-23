@@ -9,7 +9,6 @@ from functools import partial
 from typing import Annotated, Any
 
 import anyio
-import torch
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image
@@ -113,9 +112,12 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        torch.set_num_threads(cfg.num_threads)
+        if cfg.backend == "torch" and predictor is None:
+            import torch
+
+            torch.set_num_threads(cfg.num_threads)
         Image.MAX_IMAGE_PIXELS = cfg.max_pixels
-        state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.device)
+        state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.backend, cfg.device)
         info = state["predictor"].info
         log.info("model %s %s loaded on %s", info.name, info.version, info.device)
         yield
@@ -163,6 +165,7 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
         return HealthOut(
             status="ok",
             model=model_out(),
+            backend=get_predictor().info.backend,
             device=get_predictor().info.device,
             face_detector="opencv-haar-frontalface",
         )

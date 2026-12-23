@@ -10,13 +10,15 @@ dependencies = [
     "python-multipart>=0.0.18",
     "pillow>=11",
     "numpy>=2",
-    "torch>=2.5",
     "pydantic-settings>=2.6",
     "opencv-python-headless>=4.10,<5",
 ]
 
 [dependency-groups]
+# Original PyTorch model: optional backend, weight export, parity tests.
+torch = ["torch>=2.5"]
 dev = [
+    {include-group = "torch"},
     "pytest>=8",
     "httpx2",
     "ruff>=0.8",

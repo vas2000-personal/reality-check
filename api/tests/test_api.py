@@ -26,6 +26,7 @@ def test_health(client: TestClient) -> None:
     body = r.json()
     assert body["status"] == "ok"
     assert body["device"] == "cpu"
+    assert body["backend"] == "numpy"
     assert body["model"]["name"] == "verifier-cnn"
     assert len(body["model"]["sha256"]) == 64
 

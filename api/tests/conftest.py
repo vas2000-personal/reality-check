@@ -13,7 +13,7 @@ from PIL import Image
 
 from reality_api.config import API_ROOT, Settings
 from reality_api.main import create_app
-from reality_api.model import TorchPredictor, load_predictor
+from reality_api.model import NumpyPredictor, load_numpy
 
 FIXTURES = Path(__file__).parent / "fixtures"
 REAL = sorted((FIXTURES / "real").glob("*.jpg"))
@@ -23,12 +23,12 @@ MakeClient = Callable[..., TestClient]
 
 
 @pytest.fixture(scope="session")
-def predictor() -> TorchPredictor:
-    return load_predictor(API_ROOT / "models" / "v0")
+def predictor() -> NumpyPredictor:
+    return load_numpy(API_ROOT / "models" / "v0")
 
 
 @pytest.fixture
-def make_client(predictor: TorchPredictor) -> Iterator[MakeClient]:
+def make_client(predictor: NumpyPredictor) -> Iterator[MakeClient]:
     clients: list[TestClient] = []
 
     def make(**overrides: object) -> TestClient:

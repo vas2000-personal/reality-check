@@ -24,7 +24,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="RC_", extra="ignore")
 
     model_dir: Path = API_ROOT / "models" / "v0"
-    device: Literal["cpu", "cuda", "auto"] = "cpu"
+    backend: Literal["numpy", "torch"] = "numpy"
+    device: Literal["cpu", "cuda", "auto"] = "cpu"  # torch backend only
     num_threads: int = Field(default=2, ge=1, le=64)
     max_concurrent_inference: int = Field(default=2, ge=1, le=64)
 

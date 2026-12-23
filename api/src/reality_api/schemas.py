@@ -23,6 +23,7 @@ class ModelOut(BaseModel):
 class HealthOut(BaseModel):
     status: Literal["ok"]
     model: ModelOut
+    backend: str
     device: str
     face_detector: str
 
