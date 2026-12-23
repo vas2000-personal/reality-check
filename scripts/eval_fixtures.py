@@ -69,7 +69,7 @@ def main() -> int:
     crop = "--crop" in sys.argv
     fixtures = Path(args[0]) if args else ROOT / "api/tests/fixtures"
     model = VerifierCNN()
-    sd = torch.load(ROOT / "api/cnn_weights.pth", map_location="cpu", weights_only=True)
+    sd = torch.load(ROOT / "api/models/v0/cnn_weights.pth", map_location="cpu", weights_only=True)
     model.load_state_dict(sd)
     model.eval()
     print(f"params={sum(p.numel() for p in model.parameters())} crop={crop}")

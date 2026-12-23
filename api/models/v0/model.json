@@ -1,0 +1,13 @@
+{
+  "name": "verifier-cnn",
+  "version": "0.1.0",
+  "architecture": "verifier_cnn",
+  "weights": "cnn_weights.pth",
+  "sha256": "1ed2c024a0e09b5ead00ebf3a243c64c9fbcfd498dc09bb793f7978a2bb6337f",
+  "input_size": 128,
+  "mean": [0.5647, 0.4770, 0.4273],
+  "std": [0.2724, 0.2619, 0.2676],
+  "labels": ["ai", "real"],
+  "temperature": 1.0,
+  "notes": "Original 2024 student model (32,722 params). Uncalibrated; trained on StyleGAN-era faces. Label index 0 = ai, 1 = real."
+}

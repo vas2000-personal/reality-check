@@ -60,7 +60,7 @@ model = VerifierCNN()
 
 # Load the saved model weights
 try:
-    model.load_state_dict(torch.load('cnn_weights.pth', map_location=torch.device('cpu')))
+    model.load_state_dict(torch.load(__import__("os").path.join(__import__("os").path.dirname(__file__), "models", "v0", "cnn_weights.pth"), map_location=torch.device("cpu"), weights_only=True))
     model.eval()
     print("Model loaded successfully.")
 except FileNotFoundError:
