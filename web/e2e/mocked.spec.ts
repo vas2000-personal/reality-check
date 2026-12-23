@@ -66,3 +66,29 @@ test('the file picker is reachable by keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   expect((await chooser).isMultiple()).toBe(true);
 });
+
+test('meter needle does not cover the scale captions', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.getByTestId('file-input').setInputFiles([REAL_PHOTO, AI_PHOTO]);
+    for (const name of ['Real photo', 'AI-generated']) {
+      const card = page.getByRole('article', { name });
+      await expect(card).toBeVisible();
+      const needle = await card.locator('.meter-needle').boundingBox();
+      const track = await card.locator('.meter-track').boundingBox();
+      const captions = card.locator('.meter-scale span');
+      expect(needle && track).toBeTruthy();
+      for (let i = 0; i < 3; i++) {
+        const cap = await captions.nth(i).boundingBox();
+        expect(cap).toBeTruthy();
+        expect(needle!.y + needle!.height).toBeLessThanOrEqual(cap!.y);
+      }
+      // "can't tell" sits under the middle (0.3 to 0.7) zone.
+      const mid = await captions.nth(1).boundingBox();
+      const center = mid!.x + mid!.width / 2;
+      expect(Math.abs(center - (track!.x + track!.width / 2))).toBeLessThan(track!.width * 0.05);
+    }
+  }
+});
