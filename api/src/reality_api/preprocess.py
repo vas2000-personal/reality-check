@@ -27,15 +27,28 @@ def sniff_format(data: bytes) -> str | None:
     return None
 
 
+# Images are decoded/downscaled to at most this side before any further work, so
+# a batch of large-pixel uploads cannot exhaust memory. Box coordinates are
+# scaled back to the original image (``DecodedImage.scale``).
+WORK_SIDE = 2048
+# The model sees 128 px and the heatmap 256 px; the kept crop is capped here.
+KEEP_SIDE = 512
+
+EXIF_ORIENTATION = 0x0112
+
+
 @dataclass
 class DecodedImage:
-    image: Image.Image
+    image: Image.Image  # RGB, at most ``work_side`` on its longer side
     format: str
-    width: int
+    width: int  # original size, after EXIF rotation
     height: int
+    scale: float = 1.0  # original pixels per working pixel
 
 
-def decode_image(data: bytes, *, max_side: int, max_pixels: int) -> DecodedImage:
+def decode_image(
+    data: bytes, *, max_side: int, max_pixels: int, work_side: int = WORK_SIDE
+) -> DecodedImage:
     fmt = sniff_format(data)
     if fmt is None:
         raise errors.unsupported_type()
@@ -49,7 +62,14 @@ def decode_image(data: bytes, *, max_side: int, max_pixels: int) -> DecodedImage
             w, h = img.size
             if max(w, h) > max_side or w * h > max_pixels:
                 raise errors.dimensions_too_large(max_side, max_pixels)
+            if fmt == "JPEG" and max(w, h) > work_side:
+                # Let libjpeg decode at 1/2, 1/4 or 1/8 scale: far less memory.
+                f = work_side / max(w, h)
+                img.draft("RGB", (max(1, int(w * f)), max(1, int(h * f))))
             img.load()
+            if max(img.size) > work_side:
+                img.thumbnail((work_side, work_side), Image.Resampling.BILINEAR)
+            rotated = img.getexif().get(EXIF_ORIENTATION) in (5, 6, 7, 8)
     except errors.ApiError:
         raise
     except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
@@ -57,7 +77,8 @@ def decode_image(data: bytes, *, max_side: int, max_pixels: int) -> DecodedImage
     except Exception as exc:  # truncated/corrupt files raise assorted errors
         raise errors.corrupt_image() from exc
     rgb = ImageOps.exif_transpose(img).convert("RGB")
-    return DecodedImage(rgb, fmt, rgb.width, rgb.height)
+    ow, oh = (h, w) if rotated else (w, h)
+    return DecodedImage(rgb, fmt, ow, oh, scale=max(ow, oh) / max(rgb.size))
 
 
 @dataclass
@@ -122,21 +143,52 @@ def square_crop_box(
     return left, top, left + side, top + side
 
 
-def face_crop(img: Image.Image, *, margin: float, enabled: bool = True) -> FaceCrop:
+def _shrink(img: Image.Image) -> Image.Image:
+    if max(img.size) <= KEEP_SIDE:
+        return img
+    small = img.copy()
+    small.thumbnail((KEEP_SIDE, KEEP_SIDE), Image.Resampling.BILINEAR)
+    return small
+
+
+def _scale_box(
+    box: tuple[int, int, int, int], scale: float, limit: tuple[int, int] | None = None
+) -> tuple[int, int, int, int]:
+    out = [round(v * scale) for v in box]
+    if limit is not None:  # (left, top, right, bottom) clamped to the original
+        out = [min(v, limit[i % 2]) for i, v in enumerate(out)]
+    return out[0], out[1], out[2], out[3]
+
+
+def face_crop(
+    img: Image.Image,
+    *,
+    margin: float,
+    enabled: bool = True,
+    scale: float = 1.0,
+    orig_size: tuple[int, int] | None = None,
+) -> FaceCrop:
+    """Crop to the largest face.
+
+    ``img`` may be a downscaled working copy: reported boxes are multiplied by
+    ``scale`` (and the crop box clamped to ``orig_size``). The returned image is
+    capped at ``KEEP_SIDE`` so held batches stay small.
+    """
     if not enabled:
-        return FaceCrop(img, found=False, applied=False)
+        return FaceCrop(_shrink(img), found=False, applied=False)
     faces = detect_faces(img)
     if not faces:
-        return FaceCrop(img, found=False, applied=False, warnings=["no_face_found"])
+        return FaceCrop(_shrink(img), found=False, applied=False, warnings=["no_face_found"])
     face = max(faces, key=lambda f: f[2] * f[3])
     warn = ["multiple_faces"] if len(faces) > 1 else []
     box = square_crop_box(face, img.width, img.height, margin)
+    size = orig_size or img.size
     return FaceCrop(
-        img.crop(box),
+        _shrink(img.crop(box)),
         found=True,
         applied=True,
-        box=face,
-        crop_box=box,
+        box=_scale_box(face, scale),
+        crop_box=_scale_box(box, scale, size),
         faces=len(faces),
         warnings=warn,
     )

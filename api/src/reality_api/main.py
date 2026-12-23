@@ -154,7 +154,13 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
 
     def prepare(data: bytes, crop: bool) -> tuple[FaceCrop, ImageMeta]:
         decoded = decode_image(data, max_side=cfg.max_side, max_pixels=cfg.max_pixels)
-        fc = face_crop(decoded.image, margin=cfg.face_margin, enabled=crop)
+        fc = face_crop(
+            decoded.image,
+            margin=cfg.face_margin,
+            enabled=crop,
+            scale=decoded.scale,
+            orig_size=(decoded.width, decoded.height),
+        )
         meta = ImageMeta(format=decoded.format, width=decoded.width, height=decoded.height)
         if min(decoded.width, decoded.height) < get_predictor().input_size:
             fc.warnings.append("low_resolution")
