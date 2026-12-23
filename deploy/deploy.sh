@@ -19,7 +19,10 @@ sudo chown -R root:root "$(dirname "$site")"
 sudo chmod -R a+rX "$(dirname "$site")"
 
 mkdir -p "$svc"
-[ -f "$svc/compose.yaml" ] || cp "$repo/deploy/compose.yaml" "$svc/compose.yaml"
+if ! cmp -s "$repo/deploy/compose.yaml" "$svc/compose.yaml"; then
+  [ -f "$svc/compose.yaml" ] && cp "$svc/compose.yaml" "$svc/compose.yaml.bak"
+  cp "$repo/deploy/compose.yaml" "$svc/compose.yaml"
+fi
 echo "RC_IMAGE_TAG=$sha" > "$svc/.env"
 (cd "$svc" && docker compose up -d)
 
