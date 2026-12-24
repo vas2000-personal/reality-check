@@ -101,3 +101,34 @@ def test_vercel_requirements_match_the_lock() -> None:
     assert not {"torch", "uvicorn"} & pins.keys()
     for name, version in pins.items():
         assert locked.get(name) == version, name
+
+
+def test_cold_concurrent_requests_load_the_model_once(
+    monkeypatch: pytest.MonkeyPatch, predictor: object
+) -> None:
+    """Without lifespan, simultaneous first requests must share one model load."""
+    import threading
+    import time
+
+    import reality_api.main as main_mod
+
+    calls: list[int] = []
+
+    def slow_load(*_: object) -> object:
+        calls.append(1)
+        time.sleep(0.3)
+        return predictor
+
+    monkeypatch.setattr(main_mod, "load_predictor", slow_load)
+    client = TestClient(create_app(Settings()))  # not entered: lifespan does not run
+    codes: list[int] = []
+    threads = [
+        threading.Thread(target=lambda: codes.append(client.get("/api/health").status_code))
+        for _ in range(4)
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert codes == [200] * 4
+    assert len(calls) == 1

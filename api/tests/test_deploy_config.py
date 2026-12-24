@@ -30,3 +30,12 @@ def test_image_tag_has_no_stale_default() -> None:
 def test_deployed_api_hides_docs() -> None:
     # The schema maps every route; the public deploy should not serve it.
     assert re.search(r"RC_DOCS_ENABLED:\s*\"?false\"?", COMPOSE.read_text())
+
+
+def test_only_the_vercel_build_shrinks_uploads() -> None:
+    """Browser re-encoding exists for Vercel's 4.5 MB body limit only."""
+    import json
+
+    scripts = json.loads((API_ROOT.parent / "web" / "package.json").read_text())["scripts"]
+    assert scripts["vercel-build"].startswith("VITE_SHRINK_UPLOADS=1 ")
+    assert "VITE_SHRINK_UPLOADS" not in scripts["build"]
