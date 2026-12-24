@@ -84,6 +84,12 @@ match. Backends:
 
 Tests check that the two backends agree (probabilities, logits, heatmaps).
 
+`architecture: "npgraph"` manifests (model v1 and later, exported by
+`training/`, see `docs/MODEL-V1.md`) load through `graph_backend.py`, a
+NumPy executor for the exported op list; numpy backend only. Point
+`RC_MODEL_DIR` at the export directory to try one. v1 runs at about
+0.1 s per image on flex-core and needs a short side of at least 224 px.
+
 ## Settings (env)
 
 | Var | Default |

@@ -1,0 +1,20 @@
+# First (modest) v1 dataset. ~55k stored images, ~7 GB + 5 GB raw DeepFakeFace zips.
+root: ~/datasets/reality-check/v1
+raw: ~/datasets/reality-check/raw
+max_free_fraction: 0.6
+
+sources:
+  faces140k:            # FFHQ real vs StyleGAN fake, official splits
+    max_files: 1        # parquet shards read per split
+    per_class: {train: 5000, val: 750, eval: 1000}
+  deepfakeface:         # IMDB-WIKI real vs SD inpaint / InsightFace swap / SD1.5, split by person id
+    identities: 4000    # x4 images each (real + 3 fakes)
+    val_pct: 8
+    eval_pct: 12
+    seed: 0
+  openfake:             # modern generators vs ImageNet/DOCCI/... reals, official splits
+    seed: 0
+    splits:
+      train: {files: 2, per_bucket: 3000}   # cap per real origin / per generator
+      val:   {files: 1, per_bucket: 400}
+      eval:  {files: 2, per_bucket: 300}
