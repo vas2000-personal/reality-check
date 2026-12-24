@@ -1,0 +1,33 @@
+# Block added to /etc/caddy/Caddyfile on flex-core (uses the existing (cf) snippet for DNS-01 certs).
+# Validate with the env file loaded, then reload:
+#   sudo sh -c 'set -a; . /etc/caddy/cf.env; exec caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile'
+#   (sourcing keeps the token out of the process list, unlike env $(cat ...))
+#   sudo systemctl reload caddy
+reality.vas-anbu.dev {
+	import cf
+	encode zstd gzip
+	request_body {
+		max_size 110MB
+	}
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8087
+	}
+	handle {
+		root * /srv/reality-check/site
+		try_files {path} /index.html
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@html path / /index.html
+		header @html Cache-Control "no-cache"
+		file_server
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+		X-Frame-Options "DENY"
+		-Via
+	}
+}

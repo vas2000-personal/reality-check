@@ -1,0 +1,33 @@
+# reAlity|check API (FastAPI, NumPy model). Frontend is static files in /srv/reality-check served by host Caddy.
+# Source of ~/services/reality-check/compose.yaml on flex-core; deploy/deploy.sh installs it (old copy kept as compose.yaml.bak) and sets RC_IMAGE_TAG in .env.
+# Port binds to 127.0.0.1 only; Caddy proxies https://reality.vas-anbu.dev/api/* here.
+# Tier T4 (shed first) in /etc/flex-priority.conf: "ctr reality-check-api 600 50".
+# Update: build a new image tag (docker build -t reality-check-api:<sha> api), set RC_IMAGE_TAG in .env, docker compose up -d
+name: reality-check
+services:
+  api:
+    image: reality-check-api:${RC_IMAGE_TAG:?set in .env by deploy/deploy.sh}
+    container_name: reality-check-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8087:8000"
+    environment:
+      TZ: America/Detroit
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m  # uploads over 1 MB spool here; must hold one full request (~101 MB)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    oom_score_adj: 600
+    labels:
+      flex.tier: "T4"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen(\"http://127.0.0.1:8000/api/health\", timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
