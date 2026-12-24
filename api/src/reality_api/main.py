@@ -143,6 +143,11 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
     )
 
     def get_predictor() -> Predictor:
+        # Serverless runtimes (Vercel) may not run the ASGI lifespan, so load
+        # on first use when startup did not.
+        if "predictor" not in state:
+            Image.MAX_IMAGE_PIXELS = cfg.max_pixels
+            state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.backend, cfg.device)
         return state["predictor"]
 
     def model_out() -> ModelOut:

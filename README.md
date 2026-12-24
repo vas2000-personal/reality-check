@@ -103,3 +103,10 @@ cd web && npm run typecheck && npm test && npm run test:e2e   # e2e uses mocked 
 - Redeploy from a checkout on flex: `deploy/deploy.sh` (builds the image tagged
   with the commit, builds the frontend, copies it to `/srv`, restarts the
   container, waits for health). Needs `docker`, `npm` (mise) and sudo.
+
+## Deployment (Vercel, public)
+
+The public copy runs on Vercel at https://reality-check-vas13.vercel.app, with
+the static web build and the FastAPI app as a Python function in one project.
+The browser shrinks large photos so each request stays under Vercel's 4.5 MB
+body limit. See `docs/VERCEL.md` for the setup and how to redeploy.
