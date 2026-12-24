@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from functools import partial
@@ -109,6 +110,7 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
     cfg = settings or Settings()
     limiter = anyio.CapacityLimiter(cfg.max_concurrent_inference)
     state: dict[str, Predictor] = {}
+    load_lock = threading.Lock()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -145,9 +147,12 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
     def get_predictor() -> Predictor:
         # Serverless runtimes (Vercel) may not run the ASGI lifespan, so load
         # on first use when startup did not.
+        # The lock makes simultaneous cold requests share one load.
         if "predictor" not in state:
-            Image.MAX_IMAGE_PIXELS = cfg.max_pixels
-            state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.backend, cfg.device)
+            with load_lock:
+                if "predictor" not in state:
+                    Image.MAX_IMAGE_PIXELS = cfg.max_pixels
+                    state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.backend, cfg.device)
         return state["predictor"]
 
     def model_out() -> ModelOut:
@@ -173,11 +178,13 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
 
     @app.get("/api/health", response_model=HealthOut)
     async def health() -> HealthOut:
+        # A cold load reads and hashes the weights; keep it off the event loop.
+        pred = await anyio.to_thread.run_sync(get_predictor)
         return HealthOut(
             status="ok",
             model=model_out(),
-            backend=get_predictor().info.backend,
-            device=get_predictor().info.device,
+            backend=pred.info.backend,
+            device=pred.info.device,
             face_detector="opencv-haar-frontalface",
         )
 
