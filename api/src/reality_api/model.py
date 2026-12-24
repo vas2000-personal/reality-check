@@ -190,13 +190,18 @@ EXPECTED_SHAPES = {
 }
 
 
+# verifier_cnn: the v0 student CNN (this module). npgraph: exported op-list
+# graphs such as model v1 (graph_backend.py).
+ARCHITECTURES = ("verifier_cnn", "npgraph")
+
+
 def read_manifest(model_dir: Path) -> ModelManifest:
     path = model_dir / "model.json"
     try:
         manifest = ModelManifest.model_validate(json.loads(path.read_text()))
     except (OSError, ValueError) as exc:
         raise ModelLoadError(f"cannot read manifest {path}: {exc}") from exc
-    if manifest.architecture != "verifier_cnn":
+    if manifest.architecture not in ARCHITECTURES:
         raise ModelLoadError(f"unknown architecture {manifest.architecture!r}")
     if "ai" not in manifest.labels:
         raise ModelLoadError("manifest labels must include 'ai'")
@@ -237,6 +242,8 @@ def verified_bytes(model_dir: Path, name: str, expected_sha: str) -> bytes:
 
 def load_numpy(model_dir: Path) -> NumpyPredictor:
     m = read_manifest(model_dir)
+    if m.architecture != "verifier_cnn":
+        raise ModelLoadError(f"load_numpy expects verifier_cnn, got {m.architecture!r}")
     path = model_dir / m.weights_npz
     blob = verified_bytes(model_dir, m.weights_npz, m.npz_sha256)
     with np.load(io.BytesIO(blob), allow_pickle=False) as data:
@@ -251,8 +258,15 @@ def load_predictor(model_dir: Path, backend: str = "numpy", device: str = "cpu")
     if backend == "numpy":
         if device == "cuda":
             raise ModelLoadError("RC_DEVICE=cuda needs RC_BACKEND=torch")
+        m = read_manifest(model_dir)
+        if m.architecture == "npgraph":
+            from .graph_backend import load_graph
+
+            return load_graph(verified_bytes(model_dir, m.weights_npz, m.npz_sha256), m)
         return load_numpy(model_dir)
     if backend == "torch":
+        if read_manifest(model_dir).architecture != "verifier_cnn":
+            raise ModelLoadError("RC_BACKEND=torch supports only verifier_cnn models")
         try:
             from .torch_backend import load_torch
         except ImportError as exc:
