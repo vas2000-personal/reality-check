@@ -126,7 +126,7 @@ describe('checkPhotos', () => {
   it('splits photos into requests under the limit and keeps their order and names', async () => {
     const files = [fileOf(3 * MB, 'a.jpg'), fileOf(3 * MB, 'b.jpg'), fileOf(MB, 'c.jpg')];
     const send = vi.fn(async (fs: File[], _o?: PredictOptions) => response(fs.length));
-    const res = await checkPhotos(files, { send, prepare: same });
+    const res = await checkPhotos(files, { send, prepare: same, shrink: true });
     expect(send.mock.calls.map((c) => c[0].map((f) => f.name))).toEqual([['a.jpg'], ['b.jpg', 'c.jpg']]);
     expect(res.results.map((r) => r.filename)).toEqual(['a.jpg', 'b.jpg', 'c.jpg']);
     for (const call of send.mock.calls) {
@@ -140,13 +140,13 @@ describe('checkPhotos', () => {
       o?.onProgress?.(1);
       return response(fs.length);
     });
-    await checkPhotos([fileOf(3 * MB), fileOf(3 * MB)], { send, prepare: same, onProgress: (p) => seen.push(p) });
+    await checkPhotos([fileOf(3 * MB), fileOf(3 * MB)], { send, prepare: same, shrink: true, onProgress: (p) => seen.push(p) });
     expect(seen).toEqual([0.5, 1, 1]);
   });
 
   it('fails a photo that is still too large without sending it', async () => {
     const send = vi.fn(async (fs: File[]) => response(fs.length));
-    const res = await checkPhotos([fileOf(5 * MB, 'huge.jpg'), fileOf(MB, 'ok.jpg')], { send, prepare: same });
+    const res = await checkPhotos([fileOf(5 * MB, 'huge.jpg'), fileOf(MB, 'ok.jpg')], { send, prepare: same, shrink: true });
     expect(send).toHaveBeenCalledTimes(1);
     expect(res.results[0]).toMatchObject({ ok: false, status: 413, error: { message: TOO_LARGE_MESSAGE } });
     expect(res.results[1]?.ok).toBe(true);
@@ -156,7 +156,7 @@ describe('checkPhotos', () => {
     const send = vi.fn(async () => {
       throw new ApiError('http_error', 'whatever', 413);
     });
-    await expect(checkPhotos([fileOf(MB)], { send, prepare: same })).rejects.toMatchObject({
+    await expect(checkPhotos([fileOf(MB)], { send, prepare: same, shrink: true })).rejects.toMatchObject({
       status: 413,
       message: TOO_LARGE_MESSAGE,
     });
@@ -169,7 +169,7 @@ describe('checkPhotos', () => {
       if (n === 1) throw new ApiError('network', 'offline', 0);
       return response(fs.length);
     });
-    const res = await checkPhotos([fileOf(3 * MB, 'a.jpg'), fileOf(3 * MB, 'b.jpg')], { send, prepare: same });
+    const res = await checkPhotos([fileOf(3 * MB, 'a.jpg'), fileOf(3 * MB, 'b.jpg')], { send, prepare: same, shrink: true });
     expect(res.results[0]).toMatchObject({ ok: false, error: { message: 'offline' } });
     expect(res.results[1]?.ok).toBe(true);
   });
@@ -182,7 +182,7 @@ describe('checkPhotos', () => {
       throw new DOMException('Aborted', 'AbortError');
     });
     await expect(
-      checkPhotos([fileOf(MB)], { send, prepare: same, heatmap: true, signal: ctl.signal }),
+      checkPhotos([fileOf(MB)], { send, prepare: same, shrink: true, heatmap: true, signal: ctl.signal }),
     ).rejects.toThrow('Aborted');
   });
 
@@ -198,8 +198,26 @@ describe('checkPhotos', () => {
     };
     const send = vi.fn(async (fs: File[], _o?: PredictOptions) => response(fs.length));
     const files = Array.from({ length: 5 }, (_, i) => fileOf(MB / 4, `p${i}.jpg`));
-    const res = await checkPhotos(files, { send, prepare });
+    const res = await checkPhotos(files, { send, prepare, shrink: true });
     expect(peak).toBe(1);
     expect(res.results.map((r) => r.filename)).toEqual(files.map((f) => f.name));
+  });
+
+  it('sends photos as picked, in one request, when the host has no body limit', async () => {
+    const prepare = vi.fn(same);
+    const send = vi.fn(async (fs: File[], _o?: PredictOptions) => response(fs.length));
+    const files = [fileOf(3 * MB, 'a.png', 'image/png'), fileOf(3 * MB, 'b.jpg'), fileOf(5 * MB, 'c.jpg')];
+    const res = await checkPhotos(files, { send, prepare, shrink: false });
+    expect(prepare).not.toHaveBeenCalled();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toEqual(files);
+    expect(res.results.every((r) => r.ok)).toBe(true);
+  });
+
+  it('does not shrink unless the build asks for it', async () => {
+    const prepare = vi.fn(same);
+    const send = vi.fn(async (fs: File[], _o?: PredictOptions) => response(fs.length));
+    await checkPhotos([fileOf(3 * MB, 'big.png', 'image/png')], { send, prepare });
+    expect(prepare).not.toHaveBeenCalled();
   });
 });

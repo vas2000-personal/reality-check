@@ -19,9 +19,10 @@ Production URL: https://reality-check-vas13.vercel.app
 
 ## Request size
 
-Vercel rejects function request bodies over 4.5 MB. The web client handles this in `web/src/lib/upload.ts`:
+Vercel rejects function request bodies over 4.5 MB. The web client handles this in `web/src/lib/upload.ts`, only in the Vercel build (`npm run vercel-build` sets `VITE_SHRINK_UPLOADS=1`). Other builds, such as the flex-core/Caddy one, send photos as picked, so the web UI and the API score the same bytes.
 
-- Photos longer than 2048 px on a side, or larger than 2.5 MB, are re-encoded as JPEG in the browser. It tries 2048 px at quality 0.9, then 0.8, then 1536 px and 1024 px.
+- Photos longer than 2048 px on a side, or larger than 2.5 MB, are re-encoded as JPEG in the browser. It tries 2048 px at quality 0.9, then 0.8, then 1536 px and 1024 px. Photos are prepared one at a time, so only one is decoded in memory at once.
+- Re-encoding changes the pixels the model sees, so scores can differ slightly from the original file. Transparent areas are filled with white, while the API drops the alpha channel without compositing.
 - Photos are grouped into requests of at most 4 MiB each.
 - If a photo is still too large, it fails with a clear message. The other photos are still checked.
 - Face boxes come back scaled to the original photo.

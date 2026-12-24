@@ -16,6 +16,13 @@ import {
   type Prediction,
 } from './api';
 
+/**
+ * True when the API sits behind a request body limit (the Vercel build sets
+ * VITE_SHRINK_UPLOADS=1). Elsewhere photos are sent as picked, so the web UI
+ * scores them exactly as the API does for any other client.
+ */
+export const SHRINK_UPLOADS = import.meta.env.VITE_SHRINK_UPLOADS === '1';
+
 export const UPLOAD = {
   /** Largest request body we send, leaving room for multipart framing under 4.5 MB. */
   maxRequestBytes: 4 * 1024 * 1024,
@@ -178,6 +185,8 @@ export interface CheckOptions extends Omit<PredictOptions, 'onProgress'> {
   maxFiles?: number;
   send?: typeof predict;
   prepare?: (file: File) => Promise<Prepared>;
+  /** Shrink and split for a body-limited host. Defaults to SHRINK_UPLOADS. */
+  shrink?: boolean;
 }
 
 /**
@@ -186,20 +195,21 @@ export interface CheckOptions extends Omit<PredictOptions, 'onProgress'> {
  * as failed; if every request fails, rejects with the first error.
  */
 export async function checkPhotos(files: File[], opts: CheckOptions = {}): Promise<PredictResponse> {
-  const { send = predict, prepare = (f: File) => preparePhoto(f), maxFiles = 10, onProgress, ...rest } = opts;
+  const { send = predict, prepare = (f: File) => preparePhoto(f), maxFiles = 10, onProgress, shrink = SHRINK_UPLOADS, ...rest } = opts;
+  const limit = shrink ? UPLOAD.maxRequestBytes : Number.POSITIVE_INFINITY;
   // One at a time: each photo is decoded at full size, and ten large photos
   // decoded together can exhaust a phone browser's memory.
   const prepared: Prepared[] = [];
   for (const f of files) {
     if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    prepared.push(await prepare(f));
+    prepared.push(shrink ? await prepare(f) : { file: f, scale: 1, original: null });
   }
   if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
   const results: (FileResult | undefined)[] = new Array(files.length);
   const sendable: number[] = [];
   prepared.forEach((p, i) => {
-    if (p.file.size > UPLOAD.maxRequestBytes) {
+    if (p.file.size > limit) {
       results[i] = failure(files[i]?.name ?? p.file.name, new ApiError('request_too_large', TOO_LARGE_MESSAGE, 413));
     } else {
       sendable.push(i);
@@ -208,7 +218,7 @@ export async function checkPhotos(files: File[], opts: CheckOptions = {}): Promi
 
   const groups = packRequests(
     sendable.map((i) => prepared[i]?.file.size ?? 0),
-    UPLOAD.maxRequestBytes,
+    limit,
     maxFiles,
   ).map((g) => g.map((k) => sendable[k] as number));
   const totalBytes = sendable.reduce((n, i) => n + (prepared[i]?.file.size ?? 0), 0) || 1;
@@ -234,7 +244,7 @@ export async function checkPhotos(files: File[], opts: CheckOptions = {}): Promi
       firstError ??= e;
       const err =
         e instanceof ApiError
-          ? e.status === 413
+          ? e.status === 413 && shrink
             ? new ApiError(e.code, TOO_LARGE_MESSAGE, 413)
             : e
           : new ApiError('error', 'Something went wrong.', 0);
@@ -244,7 +254,7 @@ export async function checkPhotos(files: File[], opts: CheckOptions = {}): Promi
   }
 
   if (!head) {
-    if (firstError instanceof ApiError && firstError.status === 413) {
+    if (shrink && firstError instanceof ApiError && firstError.status === 413) {
       throw new ApiError(firstError.code, TOO_LARGE_MESSAGE, 413);
     }
     throw firstError ?? new ApiError('request_too_large', TOO_LARGE_MESSAGE, 413);
