@@ -36,6 +36,7 @@
       "dest": "/web/assets/$1"
     },
     { "src": "/favicon.svg", "dest": "/web/favicon.svg" },
+    { "src": "/robots.txt", "dest": "/web/robots.txt" },
     {
       "src": "/(.*)",
       "headers": { "Cache-Control": "no-cache" },
