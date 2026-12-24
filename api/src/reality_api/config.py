@@ -41,6 +41,8 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = Field(default_factory=lambda: list(DEFAULT_ORIGINS))
     legacy_endpoint: bool = True
+    # Swagger UI and the OpenAPI schema; turn off on public deploys.
+    docs_enabled: bool = True
 
     @property
     def max_upload_bytes(self) -> int:

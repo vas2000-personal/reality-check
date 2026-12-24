@@ -25,3 +25,8 @@ def test_tmpfs_holds_largest_allowed_request() -> None:
 
 def test_image_tag_has_no_stale_default() -> None:
     assert re.search(r"image: reality-check-api:\$\{RC_IMAGE_TAG:\?", COMPOSE.read_text())
+
+
+def test_deployed_api_hides_docs() -> None:
+    # The schema maps every route; the public deploy should not serve it.
+    assert re.search(r"RC_DOCS_ENABLED:\s*\"?false\"?", COMPOSE.read_text())
