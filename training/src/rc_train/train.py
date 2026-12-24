@@ -76,14 +76,14 @@ def cpu_temp_c() -> float | None:
     return None
 
 
-def thermal_guard(cfg: Config, log) -> float:
+def thermal_guard(cfg: Config, log, stopped=lambda: False) -> float:
     """Block while CPU >= max; returns seconds paused."""
     t = cpu_temp_c()
     if t is None or t < cfg.max_cpu_c:
         return 0.0
     start = time.monotonic()
     log({"event": "thermal_pause", "cpu_c": t})
-    while (t := cpu_temp_c()) is not None and t > cfg.resume_cpu_c:
+    while (t := cpu_temp_c()) is not None and t > cfg.resume_cpu_c and not stopped():
         time.sleep(10)
     paused = time.monotonic() - start
     log({"event": "thermal_resume", "cpu_c": t, "paused_s": round(paused, 1)})
@@ -257,7 +257,9 @@ def main() -> None:
                     }
                 )
                 run_loss, n_loss, t_ep = 0.0, 0, time.monotonic()
-            thermal_guard(cfg, log)  # every step; paused time counts toward the wall cap
+            thermal_guard(
+                cfg, log, lambda: stop["flag"]
+            )  # every step; paused time counts toward the wall cap
             if time.monotonic() - last_ckpt > cfg.ckpt_every_min * 60:
                 save(last)
                 last_ckpt = time.monotonic()

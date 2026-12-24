@@ -11,5 +11,5 @@ exec systemd-run --user --unit="$unit" --collect \
   --nice=15 \
   -p MemoryHigh=6G -p MemoryMax=7G -p CPUQuota=150% \
   -p WorkingDirectory="$PWD" \
-  -p KillSignal=SIGTERM -p TimeoutStopSec=120 \
+  -p KillMode=mixed -p KillSignal=SIGTERM -p TimeoutStopSec=120 \
   "$PWD/.venv/bin/python" -m rc_train.train "$config"
