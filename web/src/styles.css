@@ -758,6 +758,52 @@ main {
   white-space: nowrap;
 }
 
+/* Reading guide: the hatched edge is the undecided band of the meter */
+
+.guide {
+  position: relative;
+  margin-top: calc(var(--space) * 2);
+  padding: 1.1rem 1.25rem 1.1rem 1.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: grid;
+  gap: 0.8rem;
+  max-width: var(--measure);
+}
+
+.guide::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border-radius: 6px 0 0 6px;
+  background: repeating-linear-gradient(-45deg, var(--hatch) 0 2px, transparent 2px 6px);
+}
+
+.guide h2 {
+  font-size: var(--step-1);
+  font-weight: 700;
+  font-variation-settings: 'wdth' 88;
+}
+
+.guide-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.guide-list dt {
+  font-weight: 600;
+}
+
+.guide-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+
 /* Footer */
 
 .footer {

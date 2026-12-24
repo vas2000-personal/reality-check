@@ -9,6 +9,8 @@ LAN and the tailnet only).
 > modern generators (diffusion models, face swaps) or heavily edited photos,
 > and its scores are not calibrated probabilities. Do not use it to make
 > decisions about people.
+>
+> Details, measured numbers and known failure modes: [docs/MODEL-CARD.md](docs/MODEL-CARD.md).
 
 ## Using it
 
@@ -45,6 +47,8 @@ Swagger UI CDN assets).
 | `web/` | Vite + React + TypeScript frontend. |
 | `deploy/` | Docker Compose file, Caddy block and deploy script used on flex-core. |
 | `scripts/` | Evaluation helpers (`eval_fixtures.py`). |
+| `tools/` | `robustness_eval.py`: score shifts under JPEG, resize, crop (reports in `docs/eval/`). |
+| `docs/MODEL-CARD.md` | Model card: intended use, data provenance, metrics, failure modes. |
 | `docs/BUILDOUT.md` | Design notes, measured accuracy and decisions. |
 
 ## Running it locally
