@@ -1,0 +1,24 @@
+# Forgejo Actions CI on the flex runner (capacity 1, job containers capped at 2g / 1.5 CPU, dind at cpu.weight 40).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: flex-python
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v4
+      # torch group skipped (large download); the torch parity test skips itself via importorskip.
+      - run: uv sync --frozen --python 3.12 --no-group torch
+      - run: uv run --no-sync pytest -q
