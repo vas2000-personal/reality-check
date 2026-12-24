@@ -8,6 +8,11 @@ set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
 svc=${RC_SERVICE_DIR:-$HOME/services/reality-check}
 site=${RC_SITE_DIR:-/srv/reality-check/site}
+# Everything below runs as root on "$site", so refuse "/", "/srv" and the like.
+case "$site" in
+  /?*/?*) ;;
+  *) echo "RC_SITE_DIR must be an absolute path at least two levels deep: $site" >&2; exit 1 ;;
+esac
 sha=$(git -C "$repo" rev-parse --short HEAD)
 
 nice -n 10 docker build -q -t "reality-check-api:$sha" "$repo/api"
@@ -15,8 +20,12 @@ nice -n 10 docker build -q -t "reality-check-api:$sha" "$repo/api"
 
 sudo mkdir -p "$site"
 sudo rsync -a --delete "$repo/web/dist/" "$site/"
-sudo chown -R root:root "$(dirname "$site")"
-sudo chmod -R a+rX "$(dirname "$site")"
+# Recursive changes stay inside the site dir: its parent is whatever
+# RC_SITE_DIR points into (with RC_SITE_DIR=$HOME/site, the home directory).
+# The parent only needs to be traversable by caddy.
+sudo chown -R root:root "$site"
+sudo chmod -R a+rX "$site"
+sudo chmod a+x "$(dirname "$site")"
 
 mkdir -p "$svc"
 if ! cmp -s "$repo/deploy/compose.yaml" "$svc/compose.yaml"; then
