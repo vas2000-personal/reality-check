@@ -1,7 +1,7 @@
 # reAlity|check API (FastAPI, NumPy model). Frontend is static files in /srv/reality-check served by host Caddy.
-# Source of ~/services/reality-check/compose.yaml on flex-core; deploy/deploy.sh installs it (old copy kept as compose.yaml.bak) and sets RC_IMAGE_TAG in .env.
+# Source of $RC_SERVICE_DIR/compose.yaml (default ~/services/reality-check) on the deploy host; deploy/deploy.sh installs it (old copy kept as compose.yaml.bak) and sets RC_IMAGE_TAG in .env.
 # Port binds to 127.0.0.1 only; Caddy proxies https://reality.vas-anbu.dev/api/* here.
-# Tier T4 (shed first) in /etc/flex-priority.conf: "ctr reality-check-api 600 50".
+# Priority tier T4 (shed first under load); the host's priority service reads the tier label below.
 # Update: build a new image tag (docker build -t reality-check-api:<sha> api), set RC_IMAGE_TAG in .env, docker compose up -d
 name: reality-check
 services:

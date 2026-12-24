@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Deploy reAlity|check on flex-core from this checkout.
+# Deploy reAlity|check on the deploy host from this checkout.
 #   1. build the API image tagged with the current commit
-#   2. build the frontend and copy it to /srv/reality-check/site (read by caddy.service)
-#   3. point ~/services/reality-check at the new image and restart the container
+#   2. build the frontend and copy it to $RC_SITE_DIR (default /srv/reality-check/site, read by caddy.service)
+#   3. point $RC_SERVICE_DIR (default ~/services/reality-check) at the new image and restart the container
 # Usage: deploy/deploy.sh   (needs sudo for /srv; runs builds under nice)
 set -euo pipefail
 repo=$(cd "$(dirname "$0")/.." && pwd)
