@@ -1,0 +1,1961 @@
+{
+  "meta": {
+    "name": "v0",
+    "model": "verifier-cnn 0.1.0",
+    "model_dir": "api/models/v0",
+    "backend": "numpy",
+    "fixtures": "api/tests/fixtures",
+    "n_real": 10,
+    "n_ai": 10,
+    "margin": 0.6,
+    "transforms": [
+      "baseline",
+      "jpeg_q95",
+      "jpeg_q75",
+      "jpeg_q50",
+      "resize_0.5x",
+      "center_crop_0.8",
+      "png_to_jpeg_q90"
+    ],
+    "generated": "2026-12-24T08:50:46Z",
+    "python": "3.12.16"
+  },
+  "results": {
+    "whole": {
+      "baseline": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.3871312600244323e-05,
+        "mean_p_ai_ai": 0.9107600942254066,
+        "mean_shift_real": 0.0,
+        "mean_shift_ai": 0.0,
+        "mean_abs_shift": 0.0,
+        "max_abs_shift": 0.0,
+        "mean_abs_logit_shift": 0.0,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 1.9137780782330083e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.305400009092409e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 8.925830479711294e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 6.406522174984275e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 9.440540452487767e-06,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.324561127257766e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.946156633740429e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 5.19488185091177e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.1957488570478745e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.4045760344270093e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999977350234985,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999744892120361,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995782971382141,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.15759332478046417,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.999956488609314,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9990668892860413,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998847246170044,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9517179131507874,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998494386672974,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999816417694092,
+            "face": null
+          }
+        ]
+      },
+      "jpeg_q95": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.3454149153702132e-05,
+        "mean_p_ai_ai": 0.9104370296001434,
+        "mean_shift_real": -4.171634465421903e-07,
+        "mean_shift_ai": -0.0003230646252632141,
+        "mean_abs_shift": 0.000161765283150217,
+        "max_abs_shift": 0.0022164732217788696,
+        "mean_abs_logit_shift": 0.05184980895764683,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 1.9475062629226159e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.297589723340934e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 8.542092837160453e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 7.127551384655817e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 9.59616772888694e-06,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.287887572398176e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.886653653419671e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 5.079540187580278e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.153976311092265e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.5324254099577956e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999973773956299,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999717473983765,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.99956876039505,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.1553768515586853,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.999953031539917,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.998988926410675,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998674392700195,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9508261680603027,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998403787612915,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999796152114868,
+            "face": null
+          }
+        ]
+      },
+      "jpeg_q75": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.4806842256120944e-05,
+        "mean_p_ai_ai": 0.9086139068007469,
+        "mean_shift_real": 9.355296558766213e-07,
+        "mean_shift_ai": -0.002146187424659729,
+        "mean_abs_shift": 0.0010891111469463865,
+        "max_abs_shift": 0.018230348825454712,
+        "mean_abs_logit_shift": 0.12024119311141739,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 2.077289451563047e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 4.9476598178443965e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 9.964104538084939e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 8.791183745415765e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.0287522854923736e-05,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.8636118157883175e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.1555837760352e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.733235982712358e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.016629878198728e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 2.806447696457326e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999972581863403,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999710321426392,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995065927505493,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.13936297595500946,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999561309814453,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9991975426673889,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9999068975448608,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9484373927116394,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998227953910828,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999804496765137,
+            "face": null
+          }
+        ]
+      },
+      "jpeg_q50": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.416875185391575e-05,
+        "mean_p_ai_ai": 0.9195174843072891,
+        "mean_shift_real": 2.9743925367142765e-07,
+        "mean_shift_ai": 0.008757390081882477,
+        "mean_abs_shift": 0.004392480633601181,
+        "max_abs_shift": 0.08251430094242096,
+        "mean_abs_logit_shift": 0.16536069883491405,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 1.9339250911798445e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.1568853197968565e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 9.282794781029224e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 9.274099852518702e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 9.832213436311577e-06,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.434980150515912e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.47338636636141e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.109086603421019e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.0789731934200972e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.6113692658545915e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999983310699463,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.999970555305481,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995421171188354,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.24010762572288513,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999370574951172,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9992640614509583,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998855590820312,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9567105174064636,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9997748732566833,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999841451644897,
+            "face": null
+          }
+        ]
+      },
+      "resize_0.5x": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.1683374249571444e-05,
+        "mean_p_ai_ai": 0.9111677318811416,
+        "mean_shift_real": -2.18793835067288e-06,
+        "mean_shift_ai": 0.00040763765573501585,
+        "mean_abs_shift": 0.0028934713977401215,
+        "max_abs_shift": 0.0304185152053833,
+        "mean_abs_logit_shift": 0.381088406684793,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 2.0138273271186335e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 7.1175450102600735e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 6.314248457783833e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 8.623942449048627e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.0766521882032976e-05,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.5048870965256356e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.337309343962261e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.8432448238600045e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.3143957150750794e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 1.8795188339026936e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999986886978149,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999831914901733,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9997492432594299,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.13071247935295105,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999736547470093,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9992534518241882,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9999586343765259,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9821364283561707,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9999213218688965,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999902248382568,
+            "face": null
+          }
+        ]
+      },
+      "center_crop_0.8": {
+        "n": 20,
+        "accuracy": 0.55,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.1,
+        "mean_p_ai_real": 2.2000619827522437e-05,
+        "mean_p_ai_ai": 0.19229843992507084,
+        "mean_shift_real": 8.129307227278116e-06,
+        "mean_shift_ai": -0.7184616543003358,
+        "mean_abs_shift": 0.35924558679392204,
+        "max_abs_shift": 0.9981379142263904,
+        "mean_abs_logit_shift": 6.3492794301254545,
+        "flips_vs_baseline": 8,
+        "uncertain": 1,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 9.229119690701282e-09,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 9.255835493604536e-07,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 3.037370674974227e-07,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 4.886321347541411e-10,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.530571466901165e-06,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.2957605576957576e-05,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 8.803850981564665e-09,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.623036093358678e-07,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 0.00010464900697115809,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 9.925886843120679e-05,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9234042763710022,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.4154326915740967,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.0074032973498106,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.023150697350502014,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.15780022740364075,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.0009289750596508384,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.26801180839538574,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.05674569308757782,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.05826588720083237,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.011840845458209515,
+            "face": null
+          }
+        ]
+      },
+      "png_to_jpeg_q90": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 1.3406665678417084e-05,
+        "mean_p_ai_ai": 0.9100493386387825,
+        "mean_shift_real": -4.6464692182723866e-07,
+        "mean_shift_ai": -0.0007107555866241455,
+        "mean_abs_shift": 0.000355632174557563,
+        "max_abs_shift": 0.005214035511016846,
+        "mean_abs_logit_shift": 0.053700234186198924,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": null,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 2.036407806826901e-07,
+            "face": null
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.369316113501554e-06,
+            "face": null
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 8.509556209901348e-05,
+            "face": null
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 7.414125207105826e-07,
+            "face": null
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 9.484178917773534e-06,
+            "face": null
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.178914190968499e-06,
+            "face": null
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 5.750848686147947e-08,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.978942342859227e-06,
+            "face": null
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 2.1619160179398023e-05,
+            "face": null
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.3802115240177955e-07,
+            "face": null
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999974966049194,
+            "face": null
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999724626541138,
+            "face": null
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995759129524231,
+            "face": null
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.15237928926944733,
+            "face": null
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999508857727051,
+            "face": null
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9990072846412659,
+            "face": null
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998835325241089,
+            "face": null
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9499244689941406,
+            "face": null
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.999822199344635,
+            "face": null
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999798536300659,
+            "face": null
+          }
+        ]
+      }
+    },
+    "crop": {
+      "baseline": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.00023668102718994998,
+        "mean_p_ai_ai": 0.9107600942254066,
+        "mean_shift_real": 0.0,
+        "mean_shift_ai": 0.0,
+        "mean_abs_shift": 0.0,
+        "max_abs_shift": 0.0,
+        "mean_abs_logit_shift": 0.0,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 20,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 4.123638973396737e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.5296034661105296e-08,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 2.9055076993245166e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 3.792804403879302e-10,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0008786877733655274,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0005280161276459694,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 4.3616924472189567e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 1.799016224879324e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 3.401278547698894e-08,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.0009525733767077327,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999977350234985,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999744892120361,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995782971382141,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.15759332478046417,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.999956488609314,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9990668892860413,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998847246170044,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9517179131507874,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998494386672974,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999816417694092,
+            "face": true
+          }
+        ]
+      },
+      "jpeg_q95": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.0002789853785175461,
+        "mean_p_ai_ai": 0.9104370296001434,
+        "mean_shift_real": 4.230435132759613e-05,
+        "mean_shift_ai": -0.0003230646252632141,
+        "mean_abs_shift": 0.0002614639282240719,
+        "max_abs_shift": 0.0022164732217788696,
+        "mean_abs_logit_shift": 0.20226027350852172,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 20,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 3.981563168053981e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.624241979276576e-08,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 2.758753680609516e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 4.1456224564306865e-10,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.002063808962702751,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0005536639946512878,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.550610531670827e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.127952379917588e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 6.859797707647886e-08,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.00016524891543667763,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999973773956299,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999717473983765,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.99956876039505,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.1553768515586853,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.999953031539917,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.998988926410675,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998674392700195,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9508261680603027,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998403787612915,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999796152114868,
+            "face": true
+          }
+        ]
+      },
+      "jpeg_q75": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.00028426197613847794,
+        "mean_p_ai_ai": 0.9086139068007469,
+        "mean_shift_real": 4.758094894852793e-05,
+        "mean_shift_ai": -0.002146187424659729,
+        "mean_abs_shift": 0.0011213235229298097,
+        "max_abs_shift": 0.018230348825454712,
+        "mean_abs_logit_shift": 0.17097062551449413,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 20,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 5.232681360212155e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.1969686514466957e-08,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 3.436234237597091e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 1.202824617685394e-09,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0007873628055676818,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0008913091733120382,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.9408498985740152e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 2.1549031004042263e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 1.09380316359875e-07,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.0011549306800588965,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999972581863403,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999710321426392,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995065927505493,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.13936297595500946,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999561309814453,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9991975426673889,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9999068975448608,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9484373927116394,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9998227953910828,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999804496765137,
+            "face": true
+          }
+        ]
+      },
+      "jpeg_q50": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.0001959145775825899,
+        "mean_p_ai_ai": 0.9195174843072891,
+        "mean_shift_real": -4.0766449607360086e-05,
+        "mean_shift_ai": 0.008757390081882477,
+        "mean_abs_shift": 0.004463928783769941,
+        "max_abs_shift": 0.08251430094242096,
+        "mean_abs_logit_shift": 0.27652571565381134,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 20,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 2.916968696808908e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.2394385073832836e-08,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 2.9133711905160453e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 4.961830946115242e-10,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0006636485923081636,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0010423451894894242,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.550218880514876e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 4.800579844754793e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 6.168441757381515e-08,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.0002469440514687449,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999983310699463,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.999970555305481,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995421171188354,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.24010762572288513,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999370574951172,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9992640614509583,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998855590820312,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9567105174064636,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9997748732566833,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999841451644897,
+            "face": true
+          }
+        ]
+      },
+      "resize_0.5x": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.0003853051038653632,
+        "mean_p_ai_ai": 0.9111677318811416,
+        "mean_shift_real": 0.00014862407667541323,
+        "mean_shift_ai": 0.00040763765573501585,
+        "mean_abs_shift": 0.0029730544739167445,
+        "max_abs_shift": 0.0304185152053833,
+        "mean_abs_logit_shift": 0.6443188556998427,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 19,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 5.477236300066579e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 7.1175450102600735e-06,
+            "face": false
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 4.598793566401582e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 5.711790507234582e-08,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0020341246854513884,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0004598362138494849,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.254334390272561e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 3.9371098381479896e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 1.1495144036643978e-07,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.001341459690593183,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999986886978149,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999831914901733,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9997492432594299,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.13071247935295105,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999736547470093,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9992534518241882,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9999586343765259,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9821364283561707,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.9999213218688965,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999902248382568,
+            "face": true
+          }
+        ]
+      },
+      "center_crop_0.8": {
+        "n": 20,
+        "accuracy": 0.55,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.1,
+        "mean_p_ai_real": 3.2962027257438244e-05,
+        "mean_p_ai_ai": 0.19229843992507084,
+        "mean_shift_real": -0.00020371899993251174,
+        "mean_shift_ai": -0.7184616543003358,
+        "mean_abs_shift": 0.3593378736022801,
+        "max_abs_shift": 0.9981379142263904,
+        "mean_abs_logit_shift": 6.230820717372088,
+        "flips_vs_baseline": 8,
+        "uncertain": 1,
+        "faces_found": 19,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 1.5343874792961287e-07,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 6.203347835409545e-10,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 2.0990916027585627e-07,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 5.679324233121008e-10,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.00010333125101169571,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 7.47344020055607e-05,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 1.1047473158498633e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 1.6821884329942804e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 5.190334559301846e-05,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 9.925886843120679e-05,
+            "face": false
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9234042763710022,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.4154326915740967,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.0074032973498106,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.023150697350502014,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.15780022740364075,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.0009289750596508384,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.26801180839538574,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.05674569308757782,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.05826588720083237,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.011840845458209515,
+            "face": true
+          }
+        ]
+      },
+      "png_to_jpeg_q90": {
+        "n": 20,
+        "accuracy": 0.95,
+        "accuracy_real": 1.0,
+        "accuracy_ai": 0.9,
+        "mean_p_ai_real": 0.0003934133271738638,
+        "mean_p_ai_ai": 0.9100493386387825,
+        "mean_shift_real": 0.0001567322999839138,
+        "mean_shift_ai": -0.0007107555866241455,
+        "mean_abs_shift": 0.0004426962347826441,
+        "max_abs_shift": 0.005214035511016846,
+        "mean_abs_logit_shift": 0.14081820897721822,
+        "flips_vs_baseline": 0,
+        "uncertain": 0,
+        "faces_found": 20,
+        "per_image": [
+          {
+            "file": "bill_clinton.jpg",
+            "label": "real",
+            "p_ai": 4.044586603413336e-06,
+            "face": true
+          },
+          {
+            "file": "donald_trump_official_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.0276209156122604e-08,
+            "face": true
+          },
+          {
+            "file": "george_w_bush.jpg",
+            "label": "real",
+            "p_ai": 2.8520371415652335e-06,
+            "face": true
+          },
+          {
+            "file": "jimmycarterportrait2.jpg",
+            "label": "real",
+            "p_ai": 2.3787256608898133e-09,
+            "face": true
+          },
+          {
+            "file": "joe_biden_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0020747841335833073,
+            "face": true
+          },
+          {
+            "file": "kamala_harris_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 0.0009887241758406162,
+            "face": true
+          },
+          {
+            "file": "mike_pence_official_vice_presidential_portrait.jpg",
+            "label": "real",
+            "p_ai": 2.7020297466151533e-07,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 1.6653736167882016e-08,
+            "face": true
+          },
+          {
+            "file": "official_portrait_of_president_reagan_1981.jpg",
+            "label": "real",
+            "p_ai": 6.853937861706072e-08,
+            "face": true
+          },
+          {
+            "file": "president_barack_obama.jpg",
+            "label": "real",
+            "p_ai": 0.0008633502875454724,
+            "face": true
+          },
+          {
+            "file": "tpdne_1.jpg",
+            "label": "ai",
+            "p_ai": 0.9999974966049194,
+            "face": true
+          },
+          {
+            "file": "tpdne_10.jpg",
+            "label": "ai",
+            "p_ai": 0.9999724626541138,
+            "face": true
+          },
+          {
+            "file": "tpdne_2.jpg",
+            "label": "ai",
+            "p_ai": 0.9995759129524231,
+            "face": true
+          },
+          {
+            "file": "tpdne_3.jpg",
+            "label": "ai",
+            "p_ai": 0.15237928926944733,
+            "face": true
+          },
+          {
+            "file": "tpdne_4.jpg",
+            "label": "ai",
+            "p_ai": 0.9999508857727051,
+            "face": true
+          },
+          {
+            "file": "tpdne_5.jpg",
+            "label": "ai",
+            "p_ai": 0.9990072846412659,
+            "face": true
+          },
+          {
+            "file": "tpdne_6.jpg",
+            "label": "ai",
+            "p_ai": 0.9998835325241089,
+            "face": true
+          },
+          {
+            "file": "tpdne_7.jpg",
+            "label": "ai",
+            "p_ai": 0.9499244689941406,
+            "face": true
+          },
+          {
+            "file": "tpdne_8.jpg",
+            "label": "ai",
+            "p_ai": 0.999822199344635,
+            "face": true
+          },
+          {
+            "file": "tpdne_9.jpg",
+            "label": "ai",
+            "p_ai": 0.9999798536300659,
+            "face": true
+          }
+        ]
+      }
+    }
+  }
+}
