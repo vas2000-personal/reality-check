@@ -257,7 +257,7 @@ def main() -> None:
                     }
                 )
                 run_loss, n_loss, t_ep = 0.0, 0, time.monotonic()
-                t0 -= thermal_guard(cfg, log)  # paused time does not count
+            thermal_guard(cfg, log)  # every step; paused time counts toward the wall cap
             if time.monotonic() - last_ckpt > cfg.ckpt_every_min * 60:
                 save(last)
                 last_ckpt = time.monotonic()

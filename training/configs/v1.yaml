@@ -7,7 +7,7 @@ out_dir: ~/models/reality-check/runs/v1-run1
 input_size: 224
 batch_size: 32
 accum_steps: 2            # effective batch 64
-epochs: 20
+epochs: 12
 freeze_epochs: 1          # head only, backbone frozen (BN in eval mode)
 samples_per_epoch: 50000
 lr_head: 1.0e-3
@@ -16,7 +16,7 @@ weight_decay: 0.05
 warmup_steps: 200
 label_smoothing: 0.05
 amp: true
-workers: 3
+workers: 2
 seed: 1234
 source_weights:           # share of each label per source
   faces140k: 1.0
@@ -32,5 +32,5 @@ augment:
 ckpt_every_min: 15
 max_wall_hours: 6.0
 max_cpu_c: 93
-resume_cpu_c: 85
+resume_cpu_c: 88
 val_max: 4000

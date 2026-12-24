@@ -60,7 +60,13 @@ would exceed `max_free_fraction` (0.6) of the free space.
 ### 2.2 Splits (no identity / source leakage)
 
 - `faces140k`, `openfake`: the datasets' own train / validation / test
-  splits map to our train / val / eval.
+  splits map to our train / val / eval. OpenFake's test split holds
+  **generators that are absent from its train split** (train: SD 1.x-3.5,
+  SDXL variants, Flux.1, DALL-E 3, GPT-image-1, Midjourney 6, Imagen,
+  Ideogram 3, ...; test: Flux.2-klein-9b, Z-Image-Turbo, GPT-image-1.5/2,
+  Midjourney 7, Nano Banana Pro, Seedream 5, Veo 3, Sora 2, Wan 2.5, ...),
+  so the OpenFake eval slice measures generalization to unseen, newer
+  generators.
 - `deepfakeface`: no official split. Every fake is derived from a real
   IMDB-WIKI photo, so splitting by image would leak identities. The split
   is a salted hash of the IMDB-WIKI **person id**: all photos of a person
@@ -138,8 +144,9 @@ checkpoint by val AUC; temperature fitted on val for that checkpoint.
 Operational safeguards in `train.py`: checkpoints every 15 min and at every
 epoch end (`last.pt`, resumes automatically, mid-epoch included), a
 wall-clock cap (`max_wall_hours`), SIGTERM/SIGINT save-and-exit, and a CPU
-temperature guard (pause at ≥ 93 °C until ≤ 85 °C; time paused is not
-counted against the cap).
+temperature guard checked every optimizer step (pause at ≥ 93 °C until
+≤ 88 °C; paused time counts toward the wall cap). `run_v1.sh` runs the job
+as a systemd user unit at nice 15 with `CPUQuota=150%` and `MemoryMax=7G`.
 
 ## 4. Export and API drop-in
 
