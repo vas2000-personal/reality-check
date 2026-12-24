@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App';
 import { Meter } from '../src/components/Meter';
+import { MODEL_CARD_URL, ReadingGuide } from '../src/components/ReadingGuide';
 import { ResultCard } from '../src/components/ResultCard';
 import { HISTORY_KEY } from '../src/lib/history';
 import { HEATMAP_OFF, type CheckItem } from '../src/lib/items';
@@ -136,6 +137,19 @@ describe('ResultCard', () => {
   });
 });
 
+describe('ReadingGuide', () => {
+  it('explains the score and links the model card in a new tab', () => {
+    render(<ReadingGuide />);
+    const panel = screen.getByRole('region', { name: 'How to read this result' });
+    expect(within(panel).getByText(/lean, not a probability/)).toBeInTheDocument();
+    expect(within(panel).getByText(/Never use it to decide something about a person/)).toBeInTheDocument();
+    const link = within(panel).getByRole('link', { name: 'Read the model card' });
+    expect(link).toHaveAttribute('href', MODEL_CARD_URL);
+    expect(MODEL_CARD_URL).toMatch(/docs\/MODEL-CARD\.md$/);
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+  });
+});
+
 describe('App', () => {
   beforeEach(() => {
     FakeXHR.instances = [];
@@ -150,6 +164,12 @@ describe('App', () => {
     URL.revokeObjectURL = vi.fn();
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the reading guide before any upload', async () => {
+    render(<App />);
+    expect(screen.getByRole('region', { name: 'How to read this result' })).toBeInTheDocument();
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+  });
 
   it('uploads photos, shows results, records history and clears it', async () => {
     const user = userEvent.setup();

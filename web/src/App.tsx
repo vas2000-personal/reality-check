@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DropZone } from './components/DropZone';
 import { HistoryPanel } from './components/HistoryPanel';
+import { ReadingGuide } from './components/ReadingGuide';
 import { ResultCard } from './components/ResultCard';
 import { ServerStatus } from './components/ServerStatus';
 import { Wordmark } from './components/Wordmark';
@@ -284,6 +285,8 @@ export default function App() {
             </div>
           </section>
         )}
+
+        <ReadingGuide />
 
         <HistoryPanel
           entries={history}
