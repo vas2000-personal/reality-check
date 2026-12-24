@@ -152,7 +152,9 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
             with load_lock:
                 if "predictor" not in state:
                     Image.MAX_IMAGE_PIXELS = cfg.max_pixels
-                    state["predictor"] = predictor or load_predictor(cfg.model_dir, cfg.backend, cfg.device)
+                    state["predictor"] = predictor or load_predictor(
+                        cfg.model_dir, cfg.backend, cfg.device
+                    )
         return state["predictor"]
 
     def model_out() -> ModelOut:

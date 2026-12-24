@@ -34,4 +34,3 @@ def test_only_the_vercel_build_shrinks_uploads() -> None:
     scripts = json.loads((API_ROOT.parent / "web" / "package.json").read_text())["scripts"]
     assert scripts["vercel-build"].startswith("VITE_SHRINK_UPLOADS=1 ")
     assert "VITE_SHRINK_UPLOADS" not in scripts["build"]
-
