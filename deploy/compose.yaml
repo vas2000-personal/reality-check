@@ -13,6 +13,7 @@ services:
       - "127.0.0.1:8087:8000"
     environment:
       TZ: America/Detroit
+      RC_DOCS_ENABLED: "false"  # no public API schema
     read_only: true
     tmpfs:
       - /tmp:size=128m  # uploads over 1 MB spool here; must hold one full request (~101 MB)

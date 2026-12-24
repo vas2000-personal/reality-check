@@ -127,9 +127,9 @@ def create_app(settings: Settings | None = None, predictor: Predictor | None = N
         title="reAlity|check API",
         version="0.1.0",
         lifespan=lifespan,
-        docs_url="/api/docs",
+        docs_url="/api/docs" if cfg.docs_enabled else None,
         redoc_url=None,
-        openapi_url="/api/openapi.json",
+        openapi_url="/api/openapi.json" if cfg.docs_enabled else None,
     )
     errors.install_handlers(app)
     app.add_middleware(BodySizeLimit, limit=cfg.max_body_bytes)

@@ -265,3 +265,15 @@ def test_cors_denied(client: TestClient, origin: str) -> None:
 def test_fixtures_present() -> None:
     assert len(REAL) == 10 and len(AI) == 10
     assert (FIXTURES / "SOURCES.md").is_file()
+
+
+def test_docs_served_by_default(client: TestClient) -> None:
+    assert client.get("/api/docs").status_code == 200
+    assert client.get("/api/openapi.json").status_code == 200
+
+
+def test_docs_can_be_disabled(make_client: MakeClient) -> None:
+    c = make_client(docs_enabled=False)
+    assert c.get("/api/docs").status_code == 404
+    assert c.get("/api/openapi.json").status_code == 404
+    assert c.get("/api/health").status_code == 200

@@ -101,6 +101,7 @@ Tests check that the two backends agree (probabilities, logits, heatmaps).
 | `RC_FACE_MARGIN` | 0.6 |
 | `RC_CORS_ORIGINS` | JSON list; default `https://reality.vas-anbu.dev` plus localhost/127.0.0.1 on ports 5173 and 3000 |
 | `RC_LEGACY_ENDPOINT` | `true` |
+| `RC_DOCS_ENABLED` | `true` (`false` in deploy/compose.yaml) |
 
 ## Checks
 
