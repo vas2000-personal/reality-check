@@ -185,4 +185,21 @@ describe('checkPhotos', () => {
       checkPhotos([fileOf(MB)], { send, prepare: same, heatmap: true, signal: ctl.signal }),
     ).rejects.toThrow('Aborted');
   });
+
+  it('prepares photos one at a time so only one is decoded at once', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const prepare = async (f: File): Promise<Prepared> => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 5));
+      inFlight -= 1;
+      return { file: f, scale: 1, original: null };
+    };
+    const send = vi.fn(async (fs: File[], _o?: PredictOptions) => response(fs.length));
+    const files = Array.from({ length: 5 }, (_, i) => fileOf(MB / 4, `p${i}.jpg`));
+    const res = await checkPhotos(files, { send, prepare });
+    expect(peak).toBe(1);
+    expect(res.results.map((r) => r.filename)).toEqual(files.map((f) => f.name));
+  });
 });

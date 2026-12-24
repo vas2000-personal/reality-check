@@ -187,7 +187,13 @@ export interface CheckOptions extends Omit<PredictOptions, 'onProgress'> {
  */
 export async function checkPhotos(files: File[], opts: CheckOptions = {}): Promise<PredictResponse> {
   const { send = predict, prepare = (f: File) => preparePhoto(f), maxFiles = 10, onProgress, ...rest } = opts;
-  const prepared = await Promise.all(files.map((f) => prepare(f)));
+  // One at a time: each photo is decoded at full size, and ten large photos
+  // decoded together can exhaust a phone browser's memory.
+  const prepared: Prepared[] = [];
+  for (const f of files) {
+    if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    prepared.push(await prepare(f));
+  }
   if (opts.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
   const results: (FileResult | undefined)[] = new Array(files.length);
