@@ -238,7 +238,7 @@ once `web/` replaces them (git mv weights to `api/models/v0/`).
   - Frontend: static `web/dist` copied to `~/services/reality-check/site/`
     and served directly by the host Caddy (caddy.service, systemd, not a
     container).
-- Caddy (`/etc/caddy/Caddyfile`, follow the existing `dev.vas-anbu.dev`
+- Caddy (`/etc/caddy/Caddyfile`, follow the existing Forgejo site block
   block: `import cf`, `encode`, same security headers):
   ```
   reality.vas-anbu.dev {
@@ -249,17 +249,17 @@ once `web/` replaces them (git mv weights to `api/models/v0/`).
       handle { root * /home/vas/services/reality-check/site
                try_files {path} /index.html
                file_server }
-      header { <same block as dev.vas-anbu.dev> 
+      header { <same block as the Forgejo site> 
                Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'" }
   }
   ```
   `caddy validate` before `systemctl reload caddy`. Check which user caddy.service runs as and
   make sure it can read the site dir (or put the site under `/srv/reality-check`).
-- DNS: Cloudflare A record `reality.vas-anbu.dev -> 100.117.137.88`
+- DNS: Cloudflare A record `reality.vas-anbu.dev -> <flex-tailnet-ip>`
   (Tailscale IP, DNS-only/grey cloud, not proxied), created via the API with
   the token read inside the command from `~/services/caddy/cf_token`
   (never echo it). Retry with backoff. Result: reachable only on the tailnet
-  (and LAN via 192.168.0.250 if a split-DNS/hosts entry is wanted); ufw
+  (and LAN via <flex-lan-ip> if a split-DNS/hosts entry is wanted); ufw
   already limits 80/443 to LAN + tailscale0. No port forwards, no tunnels.
 - `/etc/flex-priority.conf`: add `ctr reality-check-api 600 50` (T4-ish: a
   toy service, shed before core services, after ollama), then
@@ -486,7 +486,7 @@ branch: 2b0373d (deploy/), c253567 + 1206c44 (README). Nothing pushed.
   the cf.env loaded, then `systemctl reload caddy`.
   Side effect: the FastAPI `/api/docs` page cannot load its Swagger CDN assets
   under this CSP on the deployed site; README says to use it locally.
-- **DNS**: Cloudflare A `reality.vas-anbu.dev -> 100.117.137.88`, not proxied,
+- **DNS**: Cloudflare A `reality.vas-anbu.dev -> <flex-tailnet-ip>`, not proxied,
   TTL 300, created via API (token read from `~/services/caddy/cf_token` inside
   the command). Let's Encrypt (YE2) cert issued via DNS-01 within seconds,
   valid to 2027-03-23.
@@ -495,7 +495,7 @@ branch: 2b0373d (deploy/), c253567 + 1206c44 (README). Nothing pushed.
   `~/.config/backup-2026-12-23/gatus-config/config.yaml.pre-reality`.
 - `~/services/README.md`: added a `reality-check/` line.
 - **Laptop** (vas-ideapad3): `C:\Users\vasan\Remote\dev-hosts-switch.ps1` now
-  manages `$names = dev.vas-anbu.dev, reality.vas-anbu.dev` with the same tag
+  manages `$names = <forgejo-host>, reality.vas-anbu.dev` with the same tag
   `# flex-dev-switch` and logic (backup `dev-hosts-switch.ps1.bak-2026-12-23`).
 - **Redeploy**: `deploy/deploy.sh` from a checkout on flex (needs mise shims
   on PATH for npm, and sudo): builds the image tagged with HEAD, builds web,
@@ -504,15 +504,15 @@ branch: 2b0373d (deploy/), c253567 + 1206c44 (README). Nothing pushed.
 ### 4.2 Checks run
 
 - `caddy validate` (with cf.env) printed "Valid configuration"; caddy active
-  after reload; `https://dev.vas-anbu.dev/` still 200 (from flex and laptop).
+  after reload; `https://<forgejo-host>/` still 200 (from flex and laptop).
 - Container healthy; `docker inspect`: OomScoreAdj 600, 1 GiB, 2 CPUs,
   read-only root; port listens on 127.0.0.1:8087 only. After flex-priority
   restart: oom_score_adj 600, cpu.weight 50 (also 50 again after the
   redeploy's enforce pass).
-- ufw: 80/443 allowed only from 192.168.0.0/24 and on tailscale0.
+- ufw: 80/443 allowed only from <lan-subnet> and on tailscale0.
 - Gatus logged `endpoint=reAlity|check ... success=true`.
-- Laptop: ran the scheduled task "flex dev.vas-anbu.dev switch" (result 0);
-  hosts has both names on 192.168.0.250 with the tag, and both resolve to it
+- Laptop: ran the laptop hosts-file switch task (result 0);
+  hosts has both names on <flex-lan-ip> with the tag, and both resolve to it
   (Tailscale is off on the laptop at home).
 - Laptop curl over https: `/` 200 (cert verified), `/api/health` ok, POST
   `/api/predict` with bill_clinton.jpg + tpdne_1.jpg -> real (p_ai 4e-06) and
@@ -566,7 +566,7 @@ live deployment. Nothing was pushed.
   reapplied to the new container).
 - Exposure: API listens on `127.0.0.1:8087` only. Caddy listens on `*:80/443`
   but ufw default-denies incoming and allows 80/443 only from
-  `192.168.0.0/24` and `tailscale0`. DNS points to the Tailscale IP. The
+  `<lan-subnet>` and `tailscale0`. DNS points to the Tailscale IP. The
   legacy `/predict` route is not proxied by Caddy (405 from the site).
 - Not fixed, accepted for a LAN demo: no rate limiting (CPU is capped at 2
   cores and T4 priority); `/api/docs` blocked by CSP on the deployed site.
